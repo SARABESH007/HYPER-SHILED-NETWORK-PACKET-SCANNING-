@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>HyperShield — Enterprise Security Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Professional Navy-Slate Enterprise Theme */
+  --bg:#0d1117;
+  --bg2:#161b22;
+  --bg3:#1c2128;
+  --bg4:#21262d;
+  --surface:#1c2128;
+  --surface2:#21262d;
+  --border:rgba(48,54,61,1);
+  --border-hover:rgba(139,148,158,.4);
+  --blue:#2f81f7;
+  --blue-dim:rgba(47,129,247,.15);
+  --green:#3fb950;
+  --green-dim:rgba(63,185,80,.15);
+  --red:#f85149;
+  --red-dim:rgba(248,81,73,.12);
+  --orange:#d29922;
+  --orange-dim:rgba(210,153,34,.12);
+  --purple:#a371f7;
+  --purple-dim:rgba(163,113,247,.12);
+  --text:#e6edf3;
+  --text-muted:#8b949e;
+  --text-dim:#484f58;
+  --accent:#2f81f7;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',sans-serif;display:flex;flex-direction:column;font-size:13px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-hover)}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes slideRight{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spinAnim{to{transform:rotate(360deg)}}
+@keyframes packetMove{0%{left:-4%;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:104%;opacity:0}}
+@keyframes threatPulse{0%,100%{box-shadow:0 0 0 0 rgba(248,81,73,.0)}50%{box-shadow:0 0 0 3px rgba(248,81,73,.25)}}
+@keyframes scanBar{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+
+/* LAYOUT */
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* TOP BAR */
+.topbar{
+  display:flex;align-items:center;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  height:52px;flex-shrink:0;
+  position:sticky;top:0;z-index:200;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:0 20px;
+  border-right:1px solid var(--border);
+  height:100%;min-width:220px;
+  flex-shrink:0;
+  transition:min-width .25s ease;
+}
+.brand.slim{min-width:56px}
+.brand-icon{
+  width:30px;height:30px;
+  border-radius:7px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:14px;color:#fff;font-weight:700;
+  box-shadow:0 0 14px rgba(47,129,247,.3);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{font-size:13px;font-weight:700;color:var(--text);letter-spacing:.02em}
+.brand-sub{font-size:10px;color:var(--text-muted);letter-spacing:.04em}
+.hamburger{background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px 6px;border-radius:5px;transition:all .15s;flex-shrink:0;font-size:16px;line-height:1}
+.hamburger:hover{background:var(--bg4);color:var(--text)}
+.nav-tabs{display:flex;align-items:center;height:100%;flex:1;padding:0 12px;gap:0;overflow-x:auto}
+.nav-tab{
+  height:100%;padding:0 14px;
+  background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--text-muted);font-size:12px;font-weight:500;cursor:pointer;
+  font-family:inherit;white-space:nowrap;
+  transition:color .15s;position:relative;
+  display:flex;align-items:center;gap:5px;
+  letter-spacing:.01em;
+}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.nav-tab .tab-badge{
+  min-width:16px;height:16px;padding:0 4px;
+  border-radius:8px;background:var(--red);
+  color:#fff;font-size:9px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;
+  line-height:1;
+}
+.topbar-right{display:flex;align-items:center;gap:8px;padding:0 16px;flex-shrink:0}
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:12px;pointer-events:none}
+.search-input{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);font-size:11px;padding:5px 10px 5px 26px;
+  border-radius:6px;width:180px;font-family:inherit;
+  outline:none;transition:all .2s;
+}
+.search-input:focus{border-color:var(--blue);background:var(--bg4);width:220px}
+.pause-btn{
+  padding:5px 13px;border-radius:6px;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .15s;letter-spacing:.02em;
+}
+.level-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  font-size:10px;font-weight:700;letter-spacing:.08em;
+}
+.level-dot{width:7px;height:7px;border-radius:50%}
+.uptime-chip{font-size:10px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace}
+
+/* NOTIFICATION */
+.notif{
+  position:fixed;top:60px;right:18px;z-index:1000;
+  background:var(--bg2);border-radius:8px;
+  padding:10px 16px;font-size:12px;
+  animation:slideRight .25s ease;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+  border:1px solid var(--border);
+  max-width:320px;
+}
+
+/* BODY */
+.main-wrap{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{
+  width:210px;background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  flex-shrink:0;overflow:hidden;
+  transition:width .25s ease;
+}
+.sidebar.slim{width:0}
+.sidebar-inner{width:210px;padding:12px 0;display:flex;flex-direction:column;height:100%}
+.nav-group-label{
+  padding:10px 16px 4px;
+  font-size:10px;color:var(--text-dim);letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+}
+.side-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 16px;margin:0 8px;
+  background:none;border:none;
+  border-radius:6px;
+  color:var(--text-muted);font-size:12px;font-weight:500;
+  cursor:pointer;text-align:left;font-family:inherit;
+  width:calc(100% - 16px);transition:all .15s;
+}
+.side-item:hover{background:var(--bg4);color:var(--text)}
+.side-item.active{background:var(--blue-dim);color:var(--blue)}
+.side-item .s-icon{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+.side-footer{margin-top:auto;padding:14px 16px;border-top:1px solid var(--border)}
+.side-status-title{font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;font-weight:600}
+.status-item{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.status-label{font-size:11px;color:var(--text-muted)}
+.uptime-display{font-size:11px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;margin-top:10px}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:20px 22px;animation:fadeIn .2s ease}
+
+/* CARDS */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px 18px;
+  position:relative;
+  transition:border-color .2s;
+}
+.card:hover{border-color:var(--border-hover)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;color:var(--text);letter-spacing:.03em;display:flex;align-items:center;gap:7px}
+.card-title-icon{
+  width:20px;height:20px;border-radius:5px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;flex-shrink:0;
+}
+.card-subtitle{font-size:10px;color:var(--text-muted)}
+
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:16px;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.stat-card:hover{transform:translateY(-1px);border-color:var(--border-hover)}
+.stat-card-top{position:absolute;top:0;left:0;right:0;height:2px;border-radius:10px 10px 0 0}
+.stat-label{font-size:10px;color:var(--text-muted);font-weight:500;margin-bottom:8px;letter-spacing:.03em}
+.stat-value{font-size:26px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-delta{font-size:10px;color:var(--text-dim)}
+.stat-canvas{width:100%;height:36px;display:block;margin-top:8px;opacity:.8}
+
+/* TAGS / PILLS */
+.tag{
+  display:inline-flex;align-items:center;
+  padding:2px 7px;border-radius:4px;
+  font-size:10px;font-weight:600;letter-spacing:.04em;
+  font-family:'IBM Plex Mono',monospace;
+}
+
+/* LIVE BADGE */
+.live-badge{
+  display:flex;align-items:center;gap:5px;
+  font-size:10px;color:var(--green);letter-spacing:.06em;font-weight:600;
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse .9s ease-in-out infinite}
+
+/* TABLES */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  padding:6px 8px;font-size:10px;font-weight:600;
+  color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;
+  border-bottom:1px solid var(--border);text-align:left;
+  background:var(--bg2);position:sticky;top:0;z-index:1;
+}
+.data-table td{padding:6px 8px;font-size:11px;border-bottom:1px solid rgba(48,54,61,.5);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.data-table tr.row-threat td{background:var(--red-dim)}
+.data-table tr.row-threat:hover td{background:rgba(248,81,73,.08)}
+.table-wrap{overflow-x:auto;overflow-y:auto}
+
+/* FLOW TABLE */
+.flow-row td{font-family:'IBM Plex Mono',monospace;font-size:10px}
+
+/* PACKET TABLE */
+.pkt-row-selected td{background:rgba(47,129,247,.1)!important;border-left:2px solid var(--blue)}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1.2fr;gap:14px;margin-bottom:14px}
+.grid-1-2{display:grid;grid-template-columns:1.2fr 2fr;gap:14px}
+.mb-14{margin-bottom:14px}
+
+/* PACKET STREAM */
+.packet-stream{
+  height:72px;background:var(--bg3);border-radius:7px;
+  overflow:hidden;border:1px solid var(--border);
+  position:relative;margin-bottom:12px;
+}
+.stream-lane{position:absolute;width:100%}
+.stream-lane:nth-child(1){top:10%}
+.stream-lane:nth-child(2){top:35%}
+.stream-lane:nth-child(3){top:60%}
+.stream-lane:nth-child(4){top:82%}
+.stream-dot{position:absolute;border-radius:50%;animation:packetMove linear infinite}
+.stream-overlay{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--text-dim);letter-spacing:.08em}
+
+/* LIVE FEED */
+.live-feed{max-height:280px;overflow-y:auto}
+.feed-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 12px;border-bottom:1px solid rgba(48,54,61,.5);
+  animation:slideLeft .2s ease;font-size:11px;
+}
+.feed-item:hover{background:rgba(255,255,255,.02)}
+.feed-time{font-size:9px;color:var(--text-dim);white-space:nowrap;font-family:'IBM Plex Mono',monospace;margin-top:1px}
+.feed-body{flex:1;min-width:0}
+.feed-route{color:var(--text);margin-bottom:2px;font-size:11px}
+.feed-url{font-size:10px;color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+.feed-meta{font-size:10px;color:var(--text-muted);margin-top:2px;font-family:'IBM Plex Mono',monospace}
+.feed-tag{flex-shrink:0}
+
+/* HEATMAP */
+.heatmap-grid{display:grid;gap:3px}
+
+/* ANALYTICS BARS */
+.abar-row{display:flex;align-items:center;gap:10px;font-size:11px;margin-bottom:7px}
+.abar-label{color:var(--blue);min-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-family:'IBM Plex Mono',monospace}
+.abar-track{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.abar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.abar-val{font-size:10px;color:var(--text-muted);width:50px;text-align:right;font-family:'IBM Plex Mono',monospace}
+
+/* TOPOLOGY */
+.topo-canvas{width:100%;display:block;border-radius:8px}
+
+/* PACKET CAPTURE */
+.cap-layout{display:grid;grid-template-columns:3fr 2fr;gap:14px;height:calc(100vh - 195px);overflow:hidden}
+.cap-left{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.cap-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cap-btn{
+  padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;
+  font-family:inherit;cursor:pointer;transition:all .15s;border:1px solid;
+}
+.cap-stat-chip{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 9px;border-radius:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  font-size:10px;color:var(--text-muted);
+  font-family:'IBM Plex Mono',monospace;
+}
+.cap-stat-chip b{color:var(--blue)}
+.pkt-table-wrap{flex:1;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px}
+
+/* INSPECTOR */
+.inspector{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;display:flex;flex-direction:column;
+  overflow:hidden;height:100%;
+}
+.inspector-scroll{flex:1;overflow-y:auto;padding:14px}
+.insp-section{margin-bottom:14px}
+.insp-title{
+  font-size:10px;color:var(--text-muted);letter-spacing:.1em;
+  text-transform:uppercase;font-weight:600;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+.insp-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.insp-field{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;font-size:11px;border-bottom:1px solid rgba(48,54,61,.5);
+}
+.insp-key{color:var(--text-muted);font-size:10px}
+.insp-val{color:var(--text);font-weight:600;text-align:right;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:10px}
+.layer-chips{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.layer-chip{padding:3px 8px;border-radius:4px;font-size:9px;font-weight:600;letter-spacing:.06em;font-family:'IBM Plex Mono',monospace}
+.layer-arrow{color:var(--text-dim);font-size:11px}
+
+/* HEX DUMP */
+.hex-dump{
+  font-family:'IBM Plex Mono',monospace;font-size:9px;line-height:1.9;
+  background:var(--bg);border-radius:6px;padding:10px 12px;
+  overflow-x:auto;white-space:pre;
+  border:1px solid var(--border);max-height:130px;overflow-y:auto;
+}
+.h-off{color:var(--text-dim)}
+.h-byte{color:var(--blue)}
+.h-ascii{color:var(--green)}
+
+/* WATERFALL */
+.wf-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:10px}
+.wf-label{width:54px;color:var(--text-muted);text-align:right;flex-shrink:0;font-family:'IBM Plex Mono',monospace}
+.wf-track{flex:1;height:7px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.wf-bar{height:100%;border-radius:4px;transition:width .4s ease}
+.wf-val{width:44px;text-align:right;flex-shrink:0;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600}
+.wf-total{display:flex;justify-content:space-between;padding:5px 0 0;font-size:11px;font-weight:700;border-top:1px solid var(--border);margin-top:4px}
+
+/* AI PANEL */
+.ai-panel{
+  background:var(--bg3);border:1px solid rgba(163,113,247,.25);
+  border-radius:8px;padding:12px;margin-top:10px;
+}
+.ai-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ai-panel-title{font-size:10px;color:var(--purple);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.ai-analyze-btn{
+  padding:5px 11px;border-radius:6px;
+  border:1px solid rgba(163,113,247,.35);
+  background:var(--purple-dim);color:var(--purple);
+  font-size:10px;cursor:pointer;font-family:inherit;font-weight:600;
+  transition:all .2s;
+}
+.ai-analyze-btn:hover{background:rgba(163,113,247,.2)}
+.ai-analyze-btn:disabled{opacity:.4;cursor:not-allowed}
+.ai-body{font-size:11px;line-height:1.8;color:var(--text)}
+.ai-loading{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:11px}
+.ai-spinner{width:12px;height:12px;border:2px solid var(--purple-dim);border-top-color:var(--purple);border-radius:50%;animation:spinAnim .7s linear infinite}
+.ai-empty{color:var(--text-dim);font-size:11px;font-style:italic}
+.real-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:var(--green-dim);border:1px solid rgba(63,185,80,.3);color:var(--green);font-size:9px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.sim-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:var(--orange-dim);border:1px solid rgba(210,153,34,.3);color:var(--orange);font-size:9px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+
+/* AI CHAT */
+.chat-layout{display:flex;flex-direction:column;height:calc(100vh - 142px);gap:0}
+.chat-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg2);border-radius:10px 10px 0 0}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.chat-bubble{max-width:80%;padding:11px 14px;border-radius:10px;font-size:12px;line-height:1.75;animation:fadeIn .2s ease}
+.chat-bubble.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:3px}
+.chat-bubble.ai{align-self:flex-start;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:3px}
+.chat-bubble.ai b{color:var(--blue)}
+.chat-bubble.system{align-self:center;background:var(--purple-dim);border:1px solid rgba(163,113,247,.25);color:var(--purple);font-size:11px;border-radius:20px;padding:5px 14px;text-align:center}
+.chat-thinking{display:flex;gap:4px;align-items:center;padding:6px 0}
+.chat-thinking span{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse .9s ease-in-out infinite}
+.chat-thinking span:nth-child(2){animation-delay:.15s}
+.chat-thinking span:nth-child(3){animation-delay:.3s}
+.chat-input-wrap{display:flex;gap:8px;padding:12px 14px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;border-radius:0 0 10px 10px}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:12px;padding:9px 13px;border-radius:7px;font-family:inherit;outline:none;resize:none;height:40px;transition:border-color .2s}
+.chat-input:focus{border-color:var(--purple)}
+.chat-send{padding:8px 16px;border-radius:7px;border:none;background:var(--purple);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;flex-shrink:0}
+.chat-send:hover{background:#b880ff}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+.chat-quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;background:var(--bg2);border-top:1px solid var(--border)}
+.chat-pill{padding:4px 10px;border-radius:20px;border:1px solid rgba(163,113,247,.3);background:var(--purple-dim);color:var(--purple);font-size:10px;cursor:pointer;font-family:inherit;transition:all .15s;font-weight:500;white-space:nowrap}
+.chat-pill:hover{background:rgba(163,113,247,.25)}
+
+/* TOGGLE SWITCH */
+.toggle-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.toggle-track{width:34px;height:18px;border-radius:9px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-thumb{width:14px;height:14px;border-radius:50%;background:#fff;position:absolute;top:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.toggle-label{font-size:11px;font-weight:600;letter-spacing:.03em}
+
+/* KEYBOARD MODAL */
+.kbd-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;animation:fadeIn .15s ease}
+.kbd-modal{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:22px 26px;min-width:360px;max-height:80vh;overflow-y:auto}
+.kbd-modal-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.kbd-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(48,54,61,.5);font-size:12px}
+.kbd-row:last-child{border-bottom:none}
+.kbd-desc{color:var(--text-muted)}
+.kbd-key{display:inline-flex;align-items:center;gap:4px}
+.kbd-key kbd{background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:2px 7px;font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text);box-shadow:0 2px 0 var(--border)}
+
+/* EXPORT BTN */
+.export-btn{padding:5px 12px;border-radius:6px;border:1px solid rgba(63,185,80,.3);background:var(--green-dim);color:var(--green);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:5px}
+.export-btn:hover{background:rgba(63,185,80,.2)}
+
+/* AUTO-BLOCK BANNER */
+.autoblock-banner{display:flex;align-items:center;gap:10px;padding:7px 14px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.25);border-radius:7px;margin-bottom:12px;font-size:11px;color:#f85149;font-weight:600;animation:fadeIn .2s ease}
+
+/* THREATS */
+.threat-item{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 14px;margin-bottom:6px;
+  border-radius:8px;border:1px solid;
+  transition:all .2s;
+}
+.threat-item:hover{transform:translateX(2px)}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.range-wrap{margin-bottom:16px}
+.range-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.range-label{font-size:12px;font-weight:600;color:var(--text)}
+.range-desc{font-size:10px;color:var(--text-muted);margin-top:2px}
+.range-val{font-size:16px;font-weight:700;color:var(--green);font-family:'IBM Plex Mono',monospace}
+input[type=range]{width:100%;accent-color:var(--blue);height:4px;margin-top:6px;cursor:pointer}
+select{
+  background:var(--bg3);color:var(--text);font-family:inherit;font-size:12px;
+  border:1px solid var(--border);padding:7px 10px;border-radius:6px;outline:none;width:100%;
+  cursor:pointer;
+}
+select:focus{border-color:var(--blue)}
+.atk-card{border-color:rgba(248,81,73,.3)!important}
+.sys-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(48,54,61,.5)}
+.sys-item:last-child{border-bottom:none}
+.sys-item-info{}
+.sys-item-name{font-size:12px;font-weight:600;color:var(--text)}
+.sys-item-desc{font-size:10px;color:var(--text-muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ─── REAL WEBSITES ───────────────────────────────────────────────────────────
+const REAL_SITES=[
+  'google.com','github.com','cloudflare.com','api.openai.com','api.anthropic.com',
+  'stackoverflow.com','aws.amazon.com','azure.microsoft.com','stripe.com',
+  'auth0.com','okta.com','slack.com','discord.com','netflix.com','youtube.com',
+  'linkedin.com','reddit.com','wikipedia.org','npm.com','pypi.org',
+  'sentry.io','datadog.com','grafana.com','mongodb.com','redis.io',
+  'kubernetes.io','docker.com','gitlab.com','bitbucket.org','vercel.app',
+  'internal.corp.lan','db.internal','api.internal','cache.internal','auth.internal',
+  'metrics.company.net','logs.company.net','cdn.company.net',
+];
+const PATHS=[
+  '/api/v1/users','/api/v2/events','/health','/metrics','/auth/token',
+  '/api/data/sync','/upload/file','/api/search','/api/batch',
+  '/graphql','/api/v1/orders','/api/payments','/api/sessions',
+  '/api/v1/analytics','/api/config','/db/query','/api/webhooks',
+];
+const VMS=['vm-01','vm-02','vm-03','vm-04','vm-05','vm-06'];
+const TENANTS={'vm-01':'T1','vm-02':'T1','vm-03':'T2','vm-04':'T2','vm-05':'T3','vm-06':'T3'};
+const ROLES={'vm-01':'web-srv','vm-02':'database','vm-03':'api-gw','vm-04':'cache','vm-05':'worker','vm-06':'monitor'};
+const TC={'T1':'#2f81f7','T2':'#3fb950','T3':'#d29922'};
+const TABS=['Dashboard','Traffic','Packets','Threats','Topology','Analytics','AI Chat','Settings'];
+const ATKTYPES=['VM Escape','Side-Channel','Cross-Tenant Breach','Traffic Flood','Port Scan','ARP Spoof','SQL Injection','DDoS'];
+const PROTOCOLS=['TCP','UDP','ICMP','HTTP','HTTPS','SSH','DNS','TLS'];
+const SEVCOL={CRITICAL:'#f85149',HIGH:'#d29922',MEDIUM:'#a371f7',LOW:'#3fb950'};
+const TPOS={'vm-01':{x:150,y:60},'vm-02':{x:310,y:60},'vm-03':{x:60,y:190},'vm-04':{x:230,y:190},'vm-05':{x:400,y:190},'vm-06':{x:230,y:320}};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state={
+  tab:'Dashboard',flows:[],alerts:[],packets:[],scoreHist:[],volHist:[],latHist:[],cpuHist:[],
+  heat:Array(6).fill(null).map(()=>Array(6).fill(0)),
+  selVM:null,paused:false,filter:'',atkType:'VM Escape',atkTarget:'vm-02',autoBlock:false,
+  chatHistory:[],chatLoading:false,
+  metrics:{total:0,anomalies:0,threats:0,crossTenant:0,blocked:0,packetsCapt:0},
+  level:'NORMAL',refreshRate:700,threshold:.55,sideOpen:true,uptime:0,
+  notification:null,trainData:[],tick:0,atkActive:false,atkVM:null,
+  captureRunning:true,capturedPackets:[],selectedPacket:null,
+  pktFilter:'',pktStats:{total:0,tcp:0,udp:0,icmp:0,http:0,tls:0,dns:0,suspicious:0,pps:0,_lastSec:0,_lastCount:0},
+  aiAnalysis:{loading:false,result:null,packetId:null},pktSerial:0,
+};
+
+// ─── ISOLATION FOREST ────────────────────────────────────────────────────────
+function rSample(data,n){const a=[...data];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);}
+function buildTree(data,d,max){if(d>=max||data.length<=1)return{leaf:true,size:data.length};const keys=Object.keys(data[0]);const f=keys[Math.floor(Math.random()*keys.length)];const vals=data.map(x=>x[f]);const mn=Math.min(...vals),mx=Math.max(...vals);if(mn===mx)return{leaf:true,size:data.length};const sp=mn+Math.random()*(mx-mn);return{f,sp,left:buildTree(data.filter(x=>x[f]<sp),d+1,max),right:buildTree(data.filter(x=>x[f]>=sp),d+1,max)};}
+function pathLen(t,p,d=0){if(t.leaf)return d+(t.size>1?Math.log(t.size):0);return p[t.f]<t.sp?pathLen(t.left,p,d+1):pathLen(t.right,p,d+1);}
+function iScore(data,pt,nT=25,ss=64){if(data.length<10)return Math.random()*.3;const md=Math.ceil(Math.log2(ss)),c=ss>2?2*(Math.log(ss-1)+.5772)-2*(ss-1)/ss:1;let avg=0;for(let i=0;i<nT;i++)avg+=pathLen(buildTree(rSample(data,Math.min(ss,data.length)),0,md),pt);return Math.pow(2,-(avg/nT)/c);}
+
+// ─── DATA GENERATION ─────────────────────────────────────────────────────────
+function randSite(){return REAL_SITES[Math.floor(Math.random()*REAL_SITES.length)];}
+function randPath(){return PATHS[Math.floor(Math.random()*PATHS.length)];}
+function genFlow(force=false){
+  state.tick++;
+  const src=VMS[Math.floor(Math.random()*VMS.length)];
+  let dst=VMS[Math.floor(Math.random()*VMS.length)];
+  while(dst===src)dst=VMS[Math.floor(Math.random()*VMS.length)];
+  const isAtk=force||(state.atkActive&&state.atkVM===dst);
+  const site=randSite(),path=randPath(),proto=PROTOCOLS[Math.floor(Math.random()*PROTOCOLS.length)];
+  return{
+    id:`f${state.tick}-${Math.random().toString(36).slice(2,5)}`,
+    ts:Date.now(),src,dst,
+    bytes:isAtk?750000+Math.random()*500000:Math.random()*80000+500,
+    packets:isAtk?8000+Math.random()*4000:Math.random()*600+5,
+    retransmits:isAtk?80+Math.random()*200:Math.random()*8,
+    cpu:isAtk?.65+Math.random()*.3:Math.random()*.35,
+    lat:isAtk?.1+Math.random()*.8:2+Math.random()*12,
+    protocol:proto,
+    port:isAtk?[22,3389,445,1433,23,4444][Math.floor(Math.random()*6)]:proto==='HTTPS'?443:proto==='HTTP'?80:proto==='SSH'?22:proto==='DNS'?53:Math.floor(Math.random()*60000)+1024,
+    crossTenant:TENANTS[src]!==TENANTS[dst],isAtk,
+    tSrc:TENANTS[src],tDst:TENANTS[dst],score:0,
+    site,path,url:`https://${site}${path}`,displayUrl:`${site}${path}`,
+  };
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function sevCol(s){return SEVCOL[s]||'#3fb950';}
+function fmtUptime(s){return`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`;}
+function fmtBytes(b){if(b>1e6)return(b/1e6).toFixed(1)+'MB';if(b>1000)return(b/1000).toFixed(1)+'KB';return Math.round(b)+'B';}
+function levelColor(l){return l==='CRITICAL'?'#f85149':l==='HIGH'?'#d29922':l==='MEDIUM'?'#a371f7':'#3fb950';}
+
+function notify(msg,color='#3fb950'){
+  state.notification={msg,color};
+  setTimeout(()=>{state.notification=null;const n=document.querySelector('.notif');if(n)n.remove();},3000);
+  renderNotif();
+}
+function renderNotif(){
+  document.querySelector('.notif')?.remove();
+  if(state.notification){
+    const n=H('div',{className:'notif',style:{borderColor:state.notification.color+'55',color:state.notification.color}},
+      [state.notification.msg]);
+    document.getElementById('app').appendChild(n);
+  }
+}
+
+// ─── DOM BUILDER ─────────────────────────────────────────────────────────────
+function H(tag,attrs={},children=[]){
+  const el=document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v])=>{
+    if(k==='style'&&typeof v==='object')Object.assign(el.style,v);
+    else if(k.startsWith('on'))el.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(k==='className')el.className=v;
+    else if(k==='html')el.innerHTML=v;
+    else el.setAttribute(k,v);
+  });
+  children.forEach(c=>{if(c!=null){if(typeof c==='string')el.appendChild(document.createTextNode(c));else el.appendChild(c);}});
+  return el;
+}
+function Tag(text,color,bgColor){
+  return H('span',{className:'tag',style:{background:bgColor||color+'18',color,border:`1px solid ${color}33`}},[text]);
+}
+function CardTitle(icon,iconBg,label,right=null){
+  const wrap=H('div',{className:'card-header'});
+  const left=H('div',{className:'card-title'});
+  left.appendChild(H('div',{className:'card-title-icon',style:{background:iconBg+'22',color:iconBg}},[icon]));
+  left.appendChild(H('span',{},[label]));
+  wrap.appendChild(left);
+  if(right)wrap.appendChild(right);
+  return wrap;
+}
+function LiveBadge(){
+  const b=H('div',{className:'live-badge'});
+  b.appendChild(H('div',{className:'live-dot'}));
+  b.appendChild(H('span',{},['LIVE']));
+  return b;
+}
+
+// ─── CANVAS CHARTS ───────────────────────────────────────────────────────────
+function drawLine(canvas,data,color='#2f81f7'){
+  if(!canvas||!data||data.length<2)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const vals=data.map(d=>d.v||0);
+  const mn=Math.min(...vals),mx=Math.max(...vals)||1;
+  const pts=vals.map((v,i)=>[i/(vals.length-1)*(W-2)+1,(1-(v-mn)/(mx-mn||1))*(H-6)+3]);
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,color+'55');grad.addColorStop(1,color+'00');
+  ctx.beginPath();
+  if(pts.length>2){
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++)ctx.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+  } else pts.forEach(([x,y])=>ctx.lineTo(x,y));
+  ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();
+  if(pts.length>2){
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++)ctx.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+  } else pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.stroke();
+  const [lx,ly]=pts[pts.length-1];
+  ctx.beginPath();ctx.arc(lx,ly,2.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+}
+function drawBar(id,data){
+  const cv=document.getElementById(id);if(!cv)return;
+  cv.width=cv.offsetWidth||300;cv.height=cv.offsetHeight||150;
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  const W=cv.width,H=cv.height;
+  const max=Math.max(...data.map(d=>d.value),1);
+  const bw=Math.max((W-data.length*12)/data.length,12);
+  data.forEach((d,i)=>{
+    const x=i*(bw+12)+6;const bh=(d.value/max)*(H-28);const y=H-bh-24;
+    const g=ctx.createLinearGradient(0,y,0,H-24);
+    g.addColorStop(0,d.color);g.addColorStop(1,d.color+'22');
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,4);else ctx.rect(x,y,bw,bh);
+    ctx.fillStyle=g;ctx.fill();
+    ctx.fillStyle=d.color;ctx.font='bold 9px IBM Plex Mono';ctx.textAlign='center';
+    ctx.fillText(d.label,x+bw/2,H-8);
+    if(d.value>0){ctx.fillStyle='#e6edf3';ctx.font='9px IBM Plex Mono';ctx.fillText(d.value,x+bw/2,y-5);}
+  });
+}
+
+// ─── TOPOLOGY ────────────────────────────────────────────────────────────────
+let topoAngle=0;
+function drawTopology(canvas){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const sc=W/500;topoAngle+=.004;
+  const edges={};
+  state.flows.slice(0,60).forEach(f=>{
+    const k=[f.src,f.dst].sort().join('-');
+    if(!edges[k])edges[k]={src:f.src,dst:f.dst,w:0,atk:false,bytes:0};
+    edges[k].w+=f.bytes/80000;edges[k].atk|=f.isAtk;edges[k].bytes+=f.bytes;
+  });
+  Object.values(edges).forEach(e=>{
+    const s=TPOS[e.src],d=TPOS[e.dst];if(!s||!d)return;
+    const sx=(s.x+24)*sc,sy=(s.y+24)*sc,dx=(d.x+24)*sc,dy=(d.y+24)*sc;
+    const g=ctx.createLinearGradient(sx,sy,dx,dy);
+    if(e.atk){g.addColorStop(0,'rgba(248,81,73,.05)');g.addColorStop(.5,'rgba(248,81,73,.7)');g.addColorStop(1,'rgba(248,81,73,.05)');}
+    else{g.addColorStop(0,'rgba(47,129,247,.04)');g.addColorStop(.5,'rgba(47,129,247,.3)');g.addColorStop(1,'rgba(47,129,247,.04)');}
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(dx,dy);
+    ctx.strokeStyle=g;ctx.lineWidth=Math.min(e.w,5)*sc;ctx.stroke();
+    const t=(Date.now()/1000)%1;
+    const px=sx+(dx-sx)*t,py=sy+(dy-sy)*t;
+    ctx.beginPath();ctx.arc(px,py,2*sc,0,Math.PI*2);
+    ctx.fillStyle=e.atk?'#f85149':'rgba(47,129,247,.9)';ctx.fill();
+  });
+  const active=new Set(state.flows.slice(0,30).flatMap(f=>[f.src,f.dst]));
+  VMS.forEach(vm=>{
+    const p=TPOS[vm];const c=TC[TENANTS[vm]];const isSel=state.selVM===vm;
+    const cx=(p.x+24)*sc,cy=(p.y+24)*sc,r=22*sc;
+    if(active.has(vm)){
+      const pulseR=(24+Math.sin(topoAngle*4+VMS.indexOf(vm))*3)*sc;
+      ctx.beginPath();ctx.arc(cx,cy,pulseR,0,Math.PI*2);
+      ctx.strokeStyle=c+'44';ctx.lineWidth=1.5*sc;ctx.stroke();
+    }
+    if(isSel){
+      ctx.beginPath();ctx.arc(cx,cy,32*sc,0,Math.PI*2);
+      ctx.strokeStyle=c+'66';ctx.lineWidth=1.5*sc;ctx.setLineDash([4*sc,4*sc]);ctx.stroke();ctx.setLineDash([]);
+    }
+    const g2=ctx.createRadialGradient(cx-r*.3,cy-r*.3,0,cx,cy,r);
+    g2.addColorStop(0,c+'44');g2.addColorStop(1,c+'11');
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle=g2;ctx.fill();
+    ctx.strokeStyle=isSel?c:c+'aa';ctx.lineWidth=(isSel?2.5:1.5)*sc;ctx.stroke();
+    ctx.fillStyle=c;ctx.font=`700 ${9*sc}px IBM Plex Mono`;ctx.textAlign='center';
+    ctx.fillText(vm,cx,cy-4*sc);
+    ctx.font=`${7.5*sc}px IBM Plex Mono`;ctx.fillStyle=c+'cc';
+    ctx.fillText(ROLES[vm],cx,cy+7*sc);
+    ctx.font=`${7*sc}px IBM Plex Mono`;ctx.fillStyle=c+'77';
+    ctx.fillText('['+TENANTS[vm]+']',cx,cy+18*sc);
+  });
+}
+
+// ─── PACKET STREAM ANIMATION ─────────────────────────────────────────────────
+function buildPacketStream(){
+  const s=H('div',{className:'packet-stream'});
+  for(let i=0;i<4;i++)s.appendChild(H('div',{className:'stream-lane'}));
+  s.appendChild(H('div',{className:'stream-overlay'},['PACKET FLOW']));
+  return s;
+}
+function updatePacketStream(){
+  document.querySelectorAll('.packet-stream').forEach(stream=>{
+    if(state.paused)return;
+    const lanes=stream.querySelectorAll('.stream-lane');
+    const colors=['#2f81f7','#3fb950','#d29922','#a371f7','#f85149'];
+    if(Math.random()<.55){
+      const lane=lanes[Math.floor(Math.random()*lanes.length)];
+      const f=state.flows[Math.floor(Math.random()*Math.min(state.flows.length,10))];
+      const color=f?TC[f.tSrc]||colors[0]:colors[Math.floor(Math.random()*colors.length)];
+      const dot=H('div',{className:'stream-dot',style:{
+        width:(f?.isAtk)?'7px':'4px',height:(f?.isAtk)?'7px':'4px',
+        top:'50%',transform:'translateY(-50%)',
+        background:color,boxShadow:`0 0 ${f?.isAtk?'10':'5'}px ${color}99`,
+        animationDuration:(0.7+Math.random()*1.1)+'s',
+        animationDelay:Math.random()*.15+'s'
+      }});
+      lane.appendChild(dot);
+      setTimeout(()=>dot.parentNode?.removeChild(dot),2000);
+    }
+  });
+}
+
+// ─── REAL NETWORK CAPTURE ────────────────────────────────────────────────────
+let _perfObs=null,_probeLoop=null,_localIP='detecting…',_probeSerial=0;
+const PROBE_ENDPOINTS=[
+  'https://www.cloudflare.com/cdn-cgi/trace','https://dns.google/resolve?name=example.com&type=A',
+  'https://api.ipify.org?format=json','https://one.one.one.one/cdn-cgi/trace',
+  'https://www.google.com/generate_204','https://httpbin.org/uuid',
+  'https://registry.npmjs.org/react/latest','https://www.wikipedia.org/favicon.ico',
+];
+function detectLocalIP(){
+  try{
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    pc.createDataChannel('hs');
+    pc.onicecandidate=e=>{
+      if(!e||!e.candidate)return;
+      const m=e.candidate.candidate.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/);
+      if(m&&!m[1].startsWith('0.')){
+        _localIP=m[1];
+        document.querySelectorAll('.local-ip').forEach(el=>el.textContent=_localIP);
+        if(state.selectedPacket)reRenderInspector();
+      }
+    };
+    pc.createOffer().then(o=>pc.setLocalDescription(o));
+    setTimeout(()=>{try{pc.close();}catch(_){}},4000);
+  }catch(e){_localIP='n/a';}
+}
+function perfToPacket(entry){
+  state.pktSerial++;
+  let host='',path='/',scheme='https';
+  try{const u=new URL(entry.name);host=u.hostname;path=u.pathname+(u.search?u.search.slice(0,60):'');scheme=u.protocol.replace(':','');}catch(_){}
+  const np=entry.nextHopProtocol||'';
+  const isH3=np==='h3'||np.includes('quic');const isH2=np==='h2';
+  const isHTTPS=scheme==='https'||entry.secureConnectionStart>0;const isTLS=isHTTPS||isH2||isH3;
+  const proto=isH3?'HTTP/3':isH2?'HTTP/2':isHTTPS?'HTTPS':'HTTP';
+  const dstPort=isHTTPS?443:80;
+  const xfer=entry.transferSize||0,body=entry.encodedBodySize||0;
+  const isCached=xfer===0&&body>0;
+  const dnsMs=Math.round(Math.max(0,(entry.domainLookupEnd||0)-(entry.domainLookupStart||0)));
+  const tcpMs=Math.round(Math.max(0,(entry.connectEnd||0)-(entry.connectStart||0)));
+  const tlsMs=entry.secureConnectionStart>0?Math.round(Math.max(0,(entry.connectEnd||0)-(entry.secureConnectionStart||0))):0;
+  const ttfbMs=Math.round(Math.max(0,(entry.responseStart||0)-(entry.requestStart||entry.fetchStart||0)));
+  const xferMs=Math.round(Math.max(0,(entry.responseEnd||0)-(entry.responseStart||0)));
+  const totalMs=Math.round(entry.duration||0);
+  const actualBytes=xfer||body||0;const pktLen=Math.min(actualBytes||64,1500);
+  const payLen=Math.max(0,pktLen-(isTLS?60:40));
+  const score=host.includes('malware')||host.includes('phish')?.9:(!isTLS&&isHTTPS)?.5+Math.random()*.2:ttfbMs>2000?.45+Math.random()*.2:Math.random()*.18;
+  const layers=['Ethernet II','IPv4'];
+  if(isH3)layers.push('UDP');else layers.push('TCP');
+  if(isTLS)layers.push('TLS 1.3');
+  layers.push(isH3?'HTTP/3':isH2?'HTTP/2':isHTTPS?'HTTPS':'HTTP/1.1');
+  const ps=state.pktStats;
+  ps.total++;if(isH3)ps.udp++;else ps.tcp++;if(isTLS)ps.tls++;if(proto.startsWith('HTTP'))ps.http++;if(score>.4)ps.suspicious++;
+  const now=Math.floor(Date.now()/1000);
+  if(now!==ps._lastSec){ps.pps=ps.total-ps._lastCount;ps._lastSec=now;ps._lastCount=ps.total;}
+  const hexStr=makeHex(proto,host,path,payLen);
+  return{
+    id:'r'+state.pktSerial+Date.now().toString(36),pktNum:state.pktSerial,ts:Date.now()-totalMs,
+    src:'localhost',dst:host,tSrc:'T1',tDst:'T1',crossTenant:false,isAtk:score>.72,
+    bytes:actualBytes||64,packets:Math.max(1,Math.ceil((actualBytes||64)/1460)),
+    realData:true,srcIP:_localIP,dstIP:'(DNS resolved)',
+    srcPort:40000+Math.floor(Math.random()*20000),dstPort,srcSvc:'',dstSvc:isHTTPS?'HTTPS':'HTTP',
+    protocol:proto,protoVersion:np||proto.toLowerCase(),
+    flags:isH3?null:isCached?'ACK':'PSH,ACK',ttl:isTLS?64:128,
+    ipId:Math.floor(Math.random()*65535),seq:Math.floor(Math.random()*4294967295),
+    ackNum:Math.floor(Math.random()*4294967295),winSize:65535,
+    ihl:5,dscp:0,ecn:0,ipFlags:'DF',fragOffset:0,
+    mac_src:'(host NIC)',mac_dst:'(default-gw)',
+    checksum:'0x'+Math.floor(Math.random()*65535).toString(16).padStart(4,'0').toUpperCase(),
+    pktLen,payloadLen:payLen,hexLines:buildHexLines(hexStr),layers,score,
+    site:host,url:entry.name,displayUrl:host+(path.length>40?path.slice(0,40)+'…':path),path,
+    isCached,isTLS,isH2,isH3,isHTTPS,initType:entry.initiatorType||'fetch',
+    timing:{dns:dnsMs,tcp:tcpMs,tls:tlsMs,ttfb:ttfbMs,transfer:xferMs,total:totalMs},
+    sizes:{transfer:xfer,encoded:body,decoded:entry.decodedBodySize||0},
+  };
+}
+function makeHex(proto,site,path,paylen){
+  const cap=Math.min(paylen||64,96);const p2=(proto||'').toUpperCase();let raw='';
+  if(p2==='HTTP'||p2==='HTTP/1.1'){const h=`GET ${path||'/'} HTTP/1.1\r\nHost: ${site}\r\nAccept: */*\r\n\r\n`;raw=Array.from(h).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');}
+  else if(p2.startsWith('HTTP')||p2==='HTTPS'){raw='160303'+Math.floor(Math.random()*65535).toString(16).padStart(4,'0')+'01'+randHex(58);}
+  else if(p2==='DNS'){raw='0001010000010000000000000'+randHex(20);}
+  else{raw=randHex(cap);}
+  return raw.slice(0,cap*2).padEnd(cap*2,'0');
+}
+function randHex(n){let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*256).toString(16).padStart(2,'0');return s;}
+function buildHexLines(hexStr){
+  const bytes=(hexStr||'').match(/.{1,2}/g)||[];const lines=[];
+  for(let i=0;i<bytes.length;i+=16){
+    const ch=bytes.slice(i,i+16);
+    lines.push({offset:i.toString(16).padStart(4,'0'),hex:ch.map((b,j)=>j===8?b+' ':b).join(' ').padEnd(50,' '),ascii:ch.map(b=>{const c=parseInt(b,16);return(c>=32&&c<127)?String.fromCharCode(c):'.'}).join('')});
+  }
+  return lines;
+}
+function initRealCapture(){
+  performance.getEntriesByType('resource').filter(e=>e.name?.startsWith('http')&&e.duration>0).slice(-80).reverse().forEach(e=>{state.capturedPackets.push(perfToPacket(e));});
+  state.capturedPackets=state.capturedPackets.slice(0,500);
+  try{
+    if(_perfObs){try{_perfObs.disconnect();}catch(_){}}
+    _perfObs=new PerformanceObserver(list=>{
+      if(!state.captureRunning)return;
+      list.getEntries().forEach(e=>{
+        if(!e.name?.startsWith('http'))return;
+        state.capturedPackets.unshift(perfToPacket(e));
+        if(state.capturedPackets.length>500)state.capturedPackets.pop();
+        if(state.tab==='Packets'){reRenderPktList();liveUpdateCapStats();}
+      });
+    });
+    _perfObs.observe({type:'resource',buffered:false});
+  }catch(e){console.warn('PerfObserver error',e);}
+}
+async function runProbe(){
+  if(!state.captureRunning)return;
+  const url=PROBE_ENDPOINTS[_probeSerial++%PROBE_ENDPOINTS.length];
+  try{await fetch(url,{method:'GET',mode:'no-cors',cache:'no-cache'});}catch(_){}
+}
+function startProbeLoop(){
+  if(_probeLoop)clearInterval(_probeLoop);
+  _probeLoop=setInterval(()=>{if(state.captureRunning&&state.tab==='Packets')runProbe();},3000);
+  setTimeout(runProbe,400);
+}
+function stopCapture(){if(_perfObs){try{_perfObs.disconnect();}catch(_){}_perfObs=null;}if(_probeLoop){clearInterval(_probeLoop);_probeLoop=null;}}
+function liveUpdateCapStats(){
+  const ps=state.pktStats;
+  document.querySelectorAll('.cap-stat-b').forEach((el,i)=>{
+    const vals=[ps.total,ps.tcp,ps.udp,ps.tls,ps.http,ps.suspicious];
+    if(vals[i]!==undefined)el.textContent=vals[i];
+  });
+}
+
+// ─── CLAUDE AI ANALYSIS ───────────────────────────────────────────────────────
+async function analyzeWithClaude(pkt){
+  state.aiAnalysis={loading:true,result:null,packetId:pkt.id};
+  updateAIPanel();
+  const layerStr=pkt.layers.join(' → ');
+  const hexPrev=(pkt.hexLines[0]?.hex||'').trim().slice(0,47);
+  const timingStr=pkt.realData?`DNS:${pkt.timing.dns}ms | TCP:${pkt.timing.tcp}ms | TLS:${pkt.timing.tls}ms | TTFB:${pkt.timing.ttfb}ms | Transfer:${pkt.timing.transfer}ms | Total:${pkt.timing.total}ms`:'N/A (simulated)';
+  const sizeStr=pkt.realData?`Wire:${pkt.sizes.transfer}B | Encoded:${pkt.sizes.encoded}B | Decoded:${pkt.sizes.decoded}B`:`~${pkt.pktLen}B estimated`;
+  const dataNote=pkt.realData?'⚡ REAL — captured via browser PerformanceObserver':'Simulated flow';
+  const prompt=`You are an expert network security analyst embedded in HyperShield — an enterprise hypervisor security monitor. Analyze the following captured packet with precision.
+
+${dataNote}
+Packet #${pkt.pktNum} — ${new Date(pkt.ts).toISOString()}
+
+Protocol Stack  : ${layerStr}
+Source          : ${pkt.srcIP}:${pkt.srcPort}
+Destination     : ${pkt.dstIP}:${pkt.dstPort} [${pkt.site||pkt.dst}]
+Protocol        : ${pkt.protocol} (nextHopProtocol: ${pkt.protoVersion||pkt.protocol})
+TCP Flags       : ${pkt.flags||'N/A'}
+TTL / IP-Flags  : ${pkt.ttl} / ${pkt.ipFlags||'—'}
+Window Size     : ${pkt.winSize}
+URL             : ${pkt.url||pkt.displayUrl||'N/A'}
+Initiator Type  : ${pkt.initType||'unknown'}
+Cached?         : ${pkt.isCached?'YES':'NO'}
+TLS Encrypted   : ${pkt.isTLS?'Yes':'No'}
+Anomaly Score   : ${(pkt.score||0).toFixed(4)}
+
+Timing Breakdown: ${timingStr}
+Transfer Sizes  : ${sizeStr}
+
+Payload Hex (first 24B): ${hexPrev}…
+
+Provide a concise expert forensic report with these sections:
+**Protocol Analysis** – what this packet does at each layer
+**Performance** – timing assessment, any latency anomalies
+**Security Assessment** – threat level, specific risks, encryption posture
+**Indicators of Compromise** – any red flags in the endpoint, timing, or payload
+**Action** – Allow / Monitor / Block with brief rationale
+
+Limit: 200 words. Use **bold** for headings.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const text=(data.content||[]).map(c=>c.text||'').join('').trim();
+    state.aiAnalysis={loading:false,result:text||'No analysis returned.',packetId:pkt.id};
+  }catch(e){
+    state.aiAnalysis={loading:false,result:'⚠ API error: '+e.message,packetId:pkt.id};
+  }
+  updateAIPanel();
+}
+function updateAIPanel(){
+  const panel=document.getElementById('ai-body');if(!panel)return;
+  const ai=state.aiAnalysis;panel.innerHTML='';
+  if(ai.loading){
+    const d=H('div',{className:'ai-loading'});
+    d.appendChild(H('div',{className:'ai-spinner'}));
+    d.appendChild(H('span',{},['Analyzing with Claude AI…']));
+    panel.appendChild(d);
+  } else if(ai.result){
+    const html=ai.result.replace(/\*\*(.+?)\*\*/g,'<b style="color:var(--blue)">$1</b>').replace(/\n/g,'<br>');
+    panel.appendChild(H('div',{className:'ai-body',html:html}));
+  } else {
+    panel.appendChild(H('div',{className:'ai-empty'},['Select a packet and click "Analyze with AI" for a Claude-powered security assessment.']));
+  }
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(el){
+  // Stats
+  const statData=[
+    {label:'Packets Captured',val:state.metrics.packetsCapt.toLocaleString(),color:'#2f81f7',cid:'cvol',sub:'eBPF kernel hooks'},
+    {label:'Anomalies Detected',val:state.metrics.anomalies.toLocaleString(),color:'#d29922',cid:'cscore',sub:`score > ${state.threshold}`},
+    {label:'Active Threats',val:state.metrics.threats.toLocaleString(),color:'#f85149',cid:null,sub:'VM-level incidents'},
+    {label:'Cross-Tenant Flows',val:state.metrics.crossTenant.toLocaleString(),color:'#a371f7',cid:null,sub:'isolation violations'},
+    {label:'Packets Blocked',val:state.metrics.blocked.toLocaleString(),color:'#3fb950',cid:null,sub:'auto-mitigated'},
+  ];
+  const sg=H('div',{className:'stat-row'});
+  statData.forEach(s=>{
+    const c=H('div',{className:'stat-card'});
+    c.appendChild(H('div',{className:'stat-card-top',style:{background:s.color}}));
+    c.appendChild(H('div',{className:'stat-label'},[s.label]));
+    c.appendChild(H('div',{className:'stat-value',style:{color:s.color}},[s.val]));
+    c.appendChild(H('div',{className:'stat-delta'},[s.sub]));
+    if(s.cid){const cv=H('canvas',{id:s.cid,className:'stat-canvas',height:'36'});cv.style.height='36px';c.appendChild(cv);}
+    sg.appendChild(c);
+  });
+  el.appendChild(sg);
+
+  // Score card + Live feed
+  const r2=H('div',{className:'grid-2-1'});
+  const sc=H('div',{className:'card'});
+  sc.appendChild(CardTitle('📊','#2f81f7','AI Anomaly Score — Isolation Forest',LiveBadge()));
+  sc.appendChild(buildPacketStream());
+  const scc=H('canvas',{id:'cscoreavg',height:'100',style:{width:'100%',display:'block'}});scc.style.height='100px';sc.appendChild(scc);
+  sc.appendChild(H('div',{style:{fontSize:'10px',color:'var(--text-dim)',marginTop:'5px'}},['■ Avg anomaly score  ·  threshold: '+state.threshold]));
+  r2.appendChild(sc);
+  const lf=H('div',{className:'card'});
+  lf.appendChild(CardTitle('⚡','#3fb950','Live Flow Feed'));
+  const feed=H('div',{className:'live-feed',id:'live-feed'});
+  state.packets.slice(0,15).forEach(p=>feed.appendChild(buildFeedItem(p)));
+  if(state.packets.length===0)feed.appendChild(H('div',{style:{padding:'24px',textAlign:'center',color:'var(--text-dim)',fontSize:'12px'}},['Waiting for packets…']));
+  lf.appendChild(feed);r2.appendChild(lf);
+  el.appendChild(r2);
+
+  // Volume + Heatmap
+  const r3=H('div',{className:'grid-2'});
+  const vc=H('div',{className:'card'});
+  vc.appendChild(CardTitle('📈','#2f81f7','Network Volume (KB/s)'));
+  const vcc=H('canvas',{id:'volmain',height:'90',style:{width:'100%',display:'block'}});vcc.style.height='90px';vc.appendChild(vcc);
+  const hc=H('div',{className:'card'});
+  hc.appendChild(CardTitle('🔥','#f85149','VM Traffic Heatmap'));
+  hc.appendChild(buildHeatmap());
+  r3.appendChild(vc);r3.appendChild(hc);el.appendChild(r3);
+
+  requestAnimationFrame(()=>{
+    drawCharts();
+    const cv=document.getElementById('volmain');
+    if(cv){cv.width=cv.offsetWidth||300;cv.height=90;drawLine(cv,state.volHist,'#2f81f7');}
+  });
+}
+
+function buildFeedItem(p){
+  const row=H('div',{className:'feed-item'});
+  row.appendChild(H('div',{className:'feed-time'},[new Date(p.ts).toLocaleTimeString('en-US',{hour12:false})]));
+  const body=H('div',{className:'feed-body'});
+  const route=H('div',{className:'feed-route'});
+  route.appendChild(H('span',{style:{color:TC[p.tSrc]||'#2f81f7'}},[p.src]));
+  route.appendChild(H('span',{style:{color:'var(--text-dim)',margin:'0 5px'}},['→']));
+  route.appendChild(H('span',{style:{color:TC[p.tDst]||'#3fb950'}},[p.dst]));
+  body.appendChild(route);
+  if(p.url)body.appendChild(H('div',{className:'feed-url',title:p.url},[p.displayUrl||p.url]));
+  body.appendChild(H('div',{className:'feed-meta'},[`${p.protocol} · ${fmtBytes(p.bytes)} · ${Math.round(p.packets)} pkts`]));
+  row.appendChild(body);
+  row.appendChild(H('div',{className:'feed-tag'},[Tag(p.isAtk?'THREAT':p.crossTenant?'X-TNT':'CLEAN',p.isAtk?'#f85149':p.crossTenant?'#d29922':'#3fb950')]));
+  return row;
+}
+
+// ─── TRAFFIC ──────────────────────────────────────────────────────────────────
+function renderTraffic(el){
+  if(state.autoBlock)el.appendChild(H('div',{className:'autoblock-banner'},['🛡 AUTO-BLOCK ACTIVE — flows with anomaly score > 0.72 are being dropped at the hypervisor layer']));
+  const toprow=H('div',{style:{display:'flex',justifyContent:'flex-end',marginBottom:'10px',gap:'8px'}});
+  toprow.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.flows.map(f=>({id:f.id,time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,packets:Math.round(f.packets),score:f.score.toFixed(4),crossTenant:f.crossTenant,threat:f.isAtk,site:f.site||'',url:f.url||''})),'hypershield-flows.csv')},['↓ Export Flows CSV']));
+  toprow.appendChild(H('button',{className:'export-btn',style:{borderColor:'rgba(248,81,73,.3)',background:'var(--red-dim)',color:'var(--red)'},onClick:()=>exportCSV(state.alerts.map(a=>({id:a.id,time:new Date(a.ts).toISOString(),type:a.type,severity:a.severity,src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,score:a.score.toFixed(4),site:a.site||'',url:a.url||''})),'hypershield-alerts.csv')},['↓ Export Alerts CSV']));
+  el.appendChild(toprow);
+  const r1=H('div',{className:'grid-2 mb-14'});
+  const lc=H('div',{className:'card'});
+  lc.appendChild(CardTitle('⏱','#d29922','Latency (ms)'));
+  const lcc=H('canvas',{id:'clat',height:'110',style:{width:'100%',display:'block'}});lcc.style.height='110px';lc.appendChild(lcc);
+  const cc=H('div',{className:'card'});
+  cc.appendChild(CardTitle('⚡','#f85149','CPU Utilization Delta (%)'));
+  const ccc=H('canvas',{id:'ccpu',height:'110',style:{width:'100%',display:'block'}});ccc.style.height='110px';cc.appendChild(ccc);
+  r1.appendChild(lc);r1.appendChild(cc);el.appendChild(r1);
+
+  const psCard=H('div',{className:'card mb-14'});
+  const psh=H('div',{className:'card-header'});
+  psh.appendChild(H('div',{className:'card-title'},[H('div',{className:'card-title-icon',style:{background:'#2f81f733',color:'#2f81f7'}},['⬡']),H('span',{},['Real-Time Packet Stream'])]));
+  const legend=H('div',{style:{display:'flex',gap:'14px',fontSize:'10px'}});
+  [['#2f81f7','T1'],['#3fb950','T2'],['#d29922','T3'],['#f85149','Attack']].forEach(([c,l])=>{
+    const r=H('div',{style:{display:'flex',alignItems:'center',gap:'4px',color:c}});
+    r.appendChild(H('div',{style:{width:'6px',height:'6px',borderRadius:'50%',background:c}}));
+    r.appendChild(H('span',{},[l]));legend.appendChild(r);
+  });
+  psh.appendChild(legend);psCard.appendChild(psh);
+  psCard.appendChild(buildPacketStream());el.appendChild(psCard);
+
+  const fc=H('div',{className:'card'});
+  const fh=H('div',{className:'card-header'});
+  fh.appendChild(H('div',{className:'card-title'},[H('div',{className:'card-title-icon',style:{background:'#2f81f733',color:'#2f81f7'}},['⬡']),H('span',{},['Live Flow Table'])]));
+  fh.appendChild(H('div',{className:'card-subtitle'},[state.flows.length+' captured flows']));
+  fc.appendChild(fh);
+
+  const wrap=H('div',{className:'table-wrap',style:{maxHeight:'400px'}});
+  const tbl=H('table',{className:'data-table'});
+  const thead=H('thead');const hr=H('tr');
+  ['Time','Protocol','Source','','Destination','URL / Site','Bytes','Pkts','Score','Status'].forEach(h=>hr.appendChild(H('th',{},[h])));
+  thead.appendChild(hr);tbl.appendChild(thead);
+  const tbody=H('tbody');
+  const ff=state.flows.filter(f=>!state.filter||(f.src+f.dst+f.protocol+f.displayUrl).toLowerCase().includes(state.filter.toLowerCase()));
+  ff.slice(0,60).forEach(f=>{
+    const sc=f.score||0,scc=sc>.65?'#f85149':sc>.5?'#d29922':'#3fb950';
+    const tr=H('tr',{className:'flow-row'+(f.isAtk?' row-threat':'')});
+    const cells=[
+      H('td',{style:{color:'var(--text-dim)'}},[new Date(f.ts).toLocaleTimeString('en-US',{hour12:false})]),
+      H('td',{},[Tag(f.protocol,f.protocol.includes('HTTPS')||f.protocol==='TLS'?'#3fb950':f.protocol==='HTTP'?'#2f81f7':f.protocol==='UDP'?'#d29922':'#8b949e')]),
+      H('td',{style:{color:TC[f.tSrc]}},[f.src]),H('td',{style:{color:'var(--text-dim)'}},[' → ']),
+      H('td',{style:{color:TC[f.tDst]}},[f.dst]),
+      H('td',{style:{color:'var(--blue)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'180px'},title:f.url||''},[f.displayUrl||'–']),
+      H('td',{},[fmtBytes(f.bytes)]),H('td',{},[Math.round(f.packets).toString()]),
+      H('td',{style:{color:scc,fontWeight:sc>.5?'700':'400'}},[sc.toFixed(3)]),
+      H('td',{},[Tag(f.isAtk?'THREAT':f.crossTenant?'X-TNT':'OK',f.isAtk?'#f85149':f.crossTenant?'#d29922':'#3fb950')]),
+    ];
+    cells.forEach(c=>tr.appendChild(c));tbody.appendChild(tr);
+  });
+  if(ff.length===0)tbody.appendChild(H('tr',{},[H('td',{colSpan:'10',style:{textAlign:'center',padding:'30px',color:'var(--text-dim)'}},['No flows match current filter'])]));
+  tbl.appendChild(tbody);wrap.appendChild(tbl);fc.appendChild(wrap);el.appendChild(fc);
+}
+
+// ─── PACKETS ──────────────────────────────────────────────────────────────────
+function renderPackets(el){
+  if(!_perfObs)initRealCapture();
+  if(!_probeLoop)startProbeLoop();
+  detectLocalIP();
+  const ps=state.pktStats;
+
+  // Info bar
+  const info=H('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'10px',padding:'8px 12px',background:'var(--green-dim)',border:'1px solid rgba(63,185,80,.2)',borderRadius:'7px',fontSize:'10px'}});
+  info.appendChild(H('span',{style:{color:'var(--green)',fontWeight:'700'}},['⚡ LIVE CAPTURE']));
+  info.appendChild(H('span',{style:{color:'var(--text-muted)'}},['Source: PerformanceObserver + HTTP probes → ']));
+  const ipEl=H('span',{className:'local-ip',style:{color:'var(--blue)',fontWeight:'700',fontFamily:'IBM Plex Mono'}},[ _localIP]);
+  info.appendChild(ipEl);
+  el.appendChild(info);
+
+  // Controls
+  const ctrl=H('div',{className:'cap-controls mb-14'});
+  const liveBtn=H('button',{className:'cap-btn',
+    style:{borderColor:state.captureRunning?'rgba(248,81,73,.4)':'rgba(63,185,80,.4)',background:state.captureRunning?'var(--red-dim)':'var(--green-dim)',color:state.captureRunning?'#f85149':'#3fb950'},
+    onClick:()=>{
+      state.captureRunning=!state.captureRunning;
+      if(!state.captureRunning)stopCapture();else{initRealCapture();startProbeLoop();}
+      renderContent();
+    }
+  },[state.captureRunning?'■ Stop':'● Start']);
+  ctrl.appendChild(liveBtn);
+  const clrBtn=H('button',{className:'cap-btn',style:{borderColor:'var(--border)',background:'var(--bg3)',color:'var(--text-muted)'},
+    onClick:()=>{state.capturedPackets=[];state.selectedPacket=null;state.aiAnalysis={loading:false,result:null,packetId:null};state.pktSerial=0;Object.assign(state.pktStats,{total:0,tcp:0,udp:0,icmp:0,http:0,tls:0,dns:0,suspicious:0,pps:0,_lastSec:0,_lastCount:0});renderContent();}},['✕ Clear']);
+  ctrl.appendChild(clrBtn);
+  const fw=H('div',{className:'search-wrap',style:{flex:'1',maxWidth:'240px'}});
+  fw.appendChild(H('span',{className:'search-icon'},['⌕']));
+  const fi=H('input',{type:'text',className:'search-input',style:{width:'100%'},value:state.pktFilter,placeholder:'Filter host, URL, protocol…',onInput:e=>{state.pktFilter=e.target.value;reRenderPktList();}});
+  fw.appendChild(fi);ctrl.appendChild(fw);
+  [['Total',ps.total],['TCP',ps.tcp],['UDP/QUIC',ps.udp],['TLS',ps.tls],['HTTP',ps.http],['Suspicious',ps.suspicious]].forEach(([l,v],i)=>{
+    const b=H('div',{className:'cap-stat-chip'});
+    b.appendChild(H('span',{},[l+': ']));
+    const bv=H('b',{className:'cap-stat-b',style:{color:i===5?'#f85149':'var(--blue)'}},[ String(v)]);
+    b.appendChild(bv);ctrl.appendChild(b);
+  });
+  if(state.captureRunning)ctrl.appendChild(LiveBadge());
+  el.appendChild(ctrl);
+
+  const layout=H('div',{className:'cap-layout'});
+  const left=H('div',{className:'cap-left'});
+  const tableWrap=H('div',{className:'pkt-table-wrap',id:'pkt-table-wrap'});
+  const tbl=H('table',{className:'data-table',style:{fontFamily:'IBM Plex Mono',fontSize:'10px'}});
+  const thead=H('thead');const hr=H('tr');
+  ['#','Time','Src : Port','Dst : Port','Protocol / Flags','Len','URL / Info','Score'].forEach(h=>hr.appendChild(H('th',{},[h])));
+  thead.appendChild(hr);tbl.appendChild(thead);
+  const tbody=H('tbody',{id:'pkt-list-body'});
+  buildPktRows(tbody);tbl.appendChild(tbody);tableWrap.appendChild(tbl);left.appendChild(tableWrap);
+  layout.appendChild(left);
+  const right=H('div',{className:'inspector',id:'pkt-inspector'});
+  buildInspector(right);layout.appendChild(right);
+  el.appendChild(layout);
+}
+
+function buildPktRows(container){
+  const f=state.pktFilter.toLowerCase();
+  const visible=f?state.capturedPackets.filter(p=>(p.srcIP+p.dstIP+p.protocol+(p.flags||'')+(p.url||'')+(p.displayUrl||'')).toLowerCase().includes(f)):state.capturedPackets;
+  container.innerHTML='';
+  if(visible.length===0){
+    container.appendChild(H('tr',{},[H('td',{colSpan:'8',style:{padding:'30px',textAlign:'center',color:'var(--text-dim)',fontFamily:'Inter'}},['No packets yet. Start capture to see live traffic.'])]));
+    return;
+  }
+  visible.slice(0,300).forEach(p=>{
+    const isSel=state.selectedPacket?.id===p.id;
+    const sc=p.score||0;const scc=sc>.65?'#f85149':sc>.45?'#d29922':'#3fb950';
+    const tr=H('tr',{className:(isSel?'pkt-row-selected ':'')+(p.isAtk?'row-threat':''),style:{cursor:'pointer'},onClick:()=>{state.selectedPacket=p;if(state.aiAnalysis.packetId!==p.id)state.aiAnalysis={loading:false,result:null,packetId:null};reRenderInspector();}});
+    tr.appendChild(H('td',{style:{color:'var(--text-dim)'}},[String(p.pktNum)]));
+    tr.appendChild(H('td',{style:{color:'var(--text-dim)',whiteSpace:'nowrap'}},[new Date(p.ts).toLocaleTimeString('en-US',{hour12:false})]));
+    tr.appendChild(H('td',{style:{color:TC[p.tSrc]||'#2f81f7'},title:`${p.srcIP}:${p.srcPort}`},[`${p.srcIP}:${p.srcPort}`]));
+    tr.appendChild(H('td',{style:{color:TC[p.tDst]||'#3fb950'},title:`${p.dstIP}:${p.dstPort}`},[`${p.site||p.dstIP}:${p.dstPort}`]));
+    const pc=H('td');const pw=H('div',{style:{display:'flex',gap:'3px',alignItems:'center'}});
+    pw.appendChild(Tag(p.protocol,p.protocol.includes('HTTP')||p.protocol==='HTTPS'?'#3fb950':p.protocol.includes('UDP')||p.protocol.includes('QUIC')?'#d29922':'#2f81f7'));
+    if(p.flags)pw.appendChild(H('span',{style:{fontSize:'9px',color:'#d29922',fontWeight:'700'}},[p.flags]));
+    pc.appendChild(pw);tr.appendChild(pc);
+    tr.appendChild(H('td',{style:{color:'var(--text-muted)',textAlign:'right'}},[p.pktLen+'B']));
+    tr.appendChild(H('td',{style:{color:'var(--blue)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'160px'},title:p.url||''},[p.displayUrl||p.site||`${p.dstSvc||'port '+p.dstPort}`]));
+    tr.appendChild(H('td',{style:{color:scc,fontWeight:sc>.45?'700':'400'}},[sc.toFixed(3)]));
+    container.appendChild(tr);
+  });
+}
+function reRenderPktList(){const lb=document.getElementById('pkt-list-body');if(lb)buildPktRows(lb);}
+function buildInspector(container){
+  container.innerHTML='';
+  const p=state.selectedPacket;
+  if(!p){
+    const empty=H('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--text-dim)',gap:'12px',padding:'24px',textAlign:'center'}});
+    empty.appendChild(H('div',{style:{fontSize:'32px'}},['🔍']));
+    empty.appendChild(H('div',{style:{fontSize:'13px',fontWeight:'600',color:'var(--text-muted)'}},[' No Packet Selected']));
+    empty.appendChild(H('div',{style:{fontSize:'11px',lineHeight:'1.7',color:'var(--text-dim)'}},[' Click any row to inspect full details: protocol layers, real timing waterfall, hex dump, and AI threat analysis.']));
+    container.appendChild(empty);return;
+  }
+  const sc=p.score||0;const sevColor=sc>.65?'#f85149':sc>.45?'#d29922':'#3fb950';
+  const tb=H('div',{style:{padding:'10px 14px',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:'0',gap:'6px',flexWrap:'wrap'}});
+  const tl=H('div',{style:{display:'flex',alignItems:'center',gap:'8px'}});
+  tl.appendChild(H('div',{style:{fontSize:'12px',fontWeight:'700',color:'var(--blue)',fontFamily:'IBM Plex Mono'}},[`Packet #${p.pktNum}`]));
+  tl.appendChild(p.realData?H('span',{className:'real-badge'},['⚡ REAL DATA']):H('span',{className:'sim-badge'},['~ SIMULATED']));
+  tb.appendChild(tl);
+  tb.appendChild(Tag(p.isAtk?'THREAT':sc>.45?'SUSPICIOUS':'CLEAN',sevColor));
+  container.appendChild(tb);
+  const scroll=H('div',{className:'inspector-scroll'});
+  // Layer chips
+  const lc=H('div',{className:'layer-chips'});
+  const lColors=['#8b949e','#2f81f7','#3fb950','#a371f7','#d29922'];
+  p.layers.forEach((l,i)=>{if(i>0)lc.appendChild(H('span',{className:'layer-arrow'},['→']));lc.appendChild(H('span',{className:'layer-chip',style:{background:lColors[i]+'22',color:lColors[i],border:`1px solid ${lColors[i]}44`}},[l]));});
+  scroll.appendChild(lc);
+  // Timing waterfall
+  if(p.realData&&p.timing){
+    const tw=H('div',{className:'insp-section'});
+    const tit=H('div',{className:'insp-title'});
+    tit.innerHTML='Connection Timing <span style="color:var(--green);font-size:9px;margin-left:5px;font-family:IBM Plex Mono">⚡ real measurements</span>';
+    tw.appendChild(tit);
+    const total=p.timing.total||1;
+    [{label:'DNS',val:p.timing.dns,color:'#a371f7'},{label:'TCP',val:p.timing.tcp,color:'#2f81f7'},{label:'TLS',val:p.timing.tls,color:'#3fb950'},{label:'TTFB',val:p.timing.ttfb,color:'#d29922'},{label:'Transfer',val:p.timing.transfer,color:'#f85149'}].forEach(({label,val,color})=>{
+      const row=H('div',{className:'wf-row'});
+      row.appendChild(H('span',{className:'wf-label'},[label]));
+      const track=H('div',{className:'wf-track'});
+      const pct=Math.min(100,(val/total)*100);
+      track.appendChild(H('div',{className:'wf-bar',style:{width:pct+'%',background:color}}));
+      row.appendChild(track);
+      row.appendChild(H('span',{className:'wf-val',style:{color:val>500?'#f85149':val>200?'#d29922':color}},[val+'ms']));
+      tw.appendChild(row);
+    });
+    const tot=H('div',{className:'wf-total'});
+    tot.appendChild(H('span',{style:{color:'var(--text-muted)'}},['Total round-trip']));
+    tot.appendChild(H('span',{style:{color:total>1000?'#f85149':total>400?'#d29922':'#3fb950'}},[total+'ms']));
+    tw.appendChild(tot);scroll.appendChild(tw);
+    if(p.sizes){
+      const sz=H('div',{className:'insp-section'});
+      sz.appendChild(H('div',{className:'insp-title'},['Transfer Sizes']));
+      [['Wire (compressed)',p.sizes.transfer+'B',p.isCached?'#d29922':'#2f81f7'],['Encoded Body',p.sizes.encoded+'B','#3fb950'],['Decoded Body',p.sizes.decoded+'B','#3fb950'],['Cached',p.isCached?'YES — from cache':'NO — network','var(--text)'],['Initiator',p.initType||'fetch','var(--text)'],['Protocol Ver.',p.protoVersion||p.protocol,'var(--blue)']].forEach(([k,v,c])=>{
+        const r=H('div',{className:'insp-field'});r.appendChild(H('span',{className:'insp-key'},[k]));r.appendChild(H('span',{className:'insp-val',style:{color:c}},[String(v)]));sz.appendChild(r);
+      });
+      scroll.appendChild(sz);
+    }
+  }
+  // Ethernet
+  const eth=H('div',{className:'insp-section'});
+  eth.appendChild(H('div',{className:'insp-title'},['Ethernet II']));
+  [['Src MAC',p.mac_src],['Dst MAC',p.mac_dst],['EtherType','0x0800 (IPv4)']].forEach(([k,v])=>{const r=H('div',{className:'insp-field'});r.appendChild(H('span',{className:'insp-key'},[k]));r.appendChild(H('span',{className:'insp-val'},[v]));eth.appendChild(r);});
+  scroll.appendChild(eth);
+  // IPv4
+  const ip=H('div',{className:'insp-section'});
+  ip.appendChild(H('div',{className:'insp-title'},['IPv4']));
+  [['Src IP',p.srcIP],['Dst IP',p.dstIP],['Protocol',p.protocol],['TTL',String(p.ttl)],['Flags',p.ipFlags||'—'],['IP ID','0x'+p.ipId.toString(16).padStart(4,'0').toUpperCase()],['Checksum',p.checksum],['Pkt Length',p.pktLen+'B']].forEach(([k,v])=>{
+    const r=H('div',{className:'insp-field'});r.appendChild(H('span',{className:'insp-key'},[k]));const isIP=k.includes('IP');r.appendChild(H('span',{className:'insp-val',style:isIP?{color:'var(--blue)'}:{}},[v]));ip.appendChild(r);
+  });
+  scroll.appendChild(ip);
+  // Transport
+  if(p.protocol!=='ICMP'){
+    const tr=H('div',{className:'insp-section'});
+    const isUDP=p.protocol==='UDP'||p.protocol==='DNS'||p.isH3;
+    tr.appendChild(H('div',{className:'insp-title'},[isUDP?'UDP / QUIC':'TCP']));
+    const fields=isUDP?[['Src Port',p.srcPort],['Dst Port',p.dstPort+' ('+p.dstSvc+')'],['Length',(p.payloadLen+8)+'B'],['Checksum',p.checksum]]:[['Src Port',p.srcPort],['Dst Port',p.dstPort+' ('+p.dstSvc+')'],['Seq Num',String(p.seq)],['Ack Num',p.ackNum?String(p.ackNum):'—'],['Flags',p.flags||'—'],['Window',String(p.winSize)],['Checksum',p.checksum]];
+    fields.forEach(([k,v])=>{const r=H('div',{className:'insp-field'});r.appendChild(H('span',{className:'insp-key'},[k]));r.appendChild(H('span',{className:'insp-val',style:k==='Flags'?{color:'#d29922',fontWeight:'700'}:{}},[String(v)]));tr.appendChild(r);});
+    scroll.appendChild(tr);
+  }
+  // Application
+  if(p.url||p.site){
+    const app=H('div',{className:'insp-section'});
+    app.appendChild(H('div',{className:'insp-title'},['Application Layer']));
+    [['Host',p.site||''],['Path',p.path||'/'],['Full URL',p.url&&p.url.length>60?p.url.slice(0,60)+'…':p.url||p.displayUrl||''],['TLS',p.isTLS?'Yes (encrypted)':'No'],(p.isH2?['HTTP/2','Multiplexed, HPACK']:null),(p.isH3?['HTTP/3','QUIC transport']:null)].filter(Boolean).forEach(([k,v])=>{
+      if(!v)return;const r=H('div',{className:'insp-field'});r.appendChild(H('span',{className:'insp-key'},[k]));r.appendChild(H('span',{className:'insp-val',style:{color:k==='Host'?'var(--blue)':k==='TLS'?'var(--green)':'var(--text)'}},[String(v)]));app.appendChild(r);
+    });
+    scroll.appendChild(app);
+  }
+  // Hex dump
+  if(p.hexLines?.length>0){
+    const hx=H('div',{className:'insp-section'});
+    const htit=H('div',{className:'insp-title'});
+    htit.innerHTML=`Payload Hex <span style="color:var(--text-dim);font-size:9px;margin-left:4px">${p.payloadLen||0}B</span>`;
+    hx.appendChild(htit);
+    const dump=H('div',{className:'hex-dump'});
+    p.hexLines.forEach(line=>{
+      const span=document.createElement('span');
+      span.innerHTML=`<span class="h-off">${line.offset}  </span><span class="h-byte">${line.hex}</span>  <span class="h-ascii">${line.ascii}</span>\n`;
+      dump.appendChild(span);
+    });
+    hx.appendChild(dump);scroll.appendChild(hx);
+  }
+  // AI
+  const ai=H('div',{className:'ai-panel'});
+  const aih=H('div',{className:'ai-panel-header'});
+  aih.appendChild(H('div',{className:'ai-panel-title'},['✦ AI Analysis — Claude']));
+  const btn=H('button',{className:'ai-analyze-btn',disabled:state.aiAnalysis.loading,onClick:()=>analyzeWithClaude(p)},[state.aiAnalysis.loading?'Analyzing…':'Analyze with AI']);
+  aih.appendChild(btn);ai.appendChild(aih);
+  ai.appendChild(H('div',{id:'ai-body'}));
+  scroll.appendChild(ai);
+  container.appendChild(scroll);
+  updateAIPanel();
+}
+function reRenderInspector(){const i=document.getElementById('pkt-inspector');if(i)buildInspector(i);reRenderPktList();}
+
+// ─── THREATS ──────────────────────────────────────────────────────────────────
+function renderThreats(el){
+  const top=H('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}});
+  top.appendChild(H('div',{style:{fontSize:'16px',fontWeight:'700',color:'var(--red)'}},[' Threat Intelligence Center']));
+  const clr=H('button',{style:{padding:'6px 14px',border:'1px solid var(--border)',background:'var(--bg3)',color:'var(--text-muted)',fontSize:'11px',borderRadius:'6px',cursor:'pointer'},onClick:()=>{state.alerts=[];renderContent();}},['✕ Clear All']);
+  top.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.alerts.map(a=>({id:a.id,time:new Date(a.ts).toISOString(),type:a.type,severity:a.severity,src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,score:a.score.toFixed(4),site:a.site||'',url:a.url||''})),'hypershield-alerts.csv')},['↓ Export CSV']));
+  top.appendChild(H('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},[ Toggle(state.autoBlock,(v)=>{state.autoBlock=v;renderContent();}), H('span',{style:{fontSize:'11px',color:state.autoBlock?'var(--red)':'var(--text-muted)',fontWeight:'600'}},['Auto-Block'])]));
+  top.appendChild(clr);el.appendChild(top);
+
+  const sg=H('div',{className:'grid-3'});
+  ['CRITICAL','HIGH','MEDIUM'].forEach(s=>{
+    const cnt=state.alerts.filter(a=>a.severity===s).length;
+    const c=H('div',{className:'card',style:{borderColor:`${sevCol(s)}33`}});
+    if(cnt>0&&s==='CRITICAL')c.style.animation='threatPulse 2s ease-in-out infinite';
+    c.appendChild(H('div',{style:{fontSize:'10px',color:'var(--text-dim)',letterSpacing:'.1em',textTransform:'uppercase',marginBottom:'8px',fontWeight:'600'}},[s]));
+    c.appendChild(H('div',{style:{fontSize:'40px',fontWeight:'700',color:sevCol(s),fontFamily:'Inter'}},[cnt.toString()]));
+    c.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',marginTop:'4px'}},['active alerts']));
+    sg.appendChild(c);
+  });
+  el.appendChild(sg);
+
+  const ac=H('div',{className:'card'});
+  ac.appendChild(CardTitle('🚨','#f85149','Alert Feed'));
+  const al=H('div',{style:{maxHeight:'500px',overflowY:'auto'}});
+  const fa=state.alerts.filter(a=>!state.filter||(a.type+a.src+a.dst+a.severity+(a.url||'')).toLowerCase().includes(state.filter.toLowerCase()));
+  fa.forEach(a=>{
+    const item=H('div',{className:'threat-item',style:{background:`${sevCol(a.severity)}0a`,borderColor:`${sevCol(a.severity)}33`,borderLeft:`3px solid ${sevCol(a.severity)}`}});
+    item.appendChild(H('div',{style:{fontSize:'20px'}},[a.severity==='CRITICAL'?'🔴':a.severity==='HIGH'?'🟠':'🟡']));
+    const right=H('div',{style:{flex:'1',minWidth:0}});
+    const rh=H('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'3px'}});
+    rh.appendChild(H('span',{style:{fontSize:'12px',fontWeight:'700',color:sevCol(a.severity)}},[a.type]));
+    rh.appendChild(Tag(a.severity,sevCol(a.severity)));right.appendChild(rh);
+    right.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',marginBottom:'2px',fontFamily:'IBM Plex Mono'}},[`${a.src} → ${a.dst}  ·  ${a.protocol} :${a.port}`]));
+    if(a.url)right.appendChild(H('div',{style:{fontSize:'10px',color:'var(--blue)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'},title:a.url},[`⬡ ${a.displayUrl||a.url}`]));
+    right.appendChild(H('div',{style:{fontSize:'10px',color:'var(--text-dim)',fontFamily:'IBM Plex Mono'}},[`score: ${a.score.toFixed(4)}  ·  ${fmtBytes(a.bytes)}  ·  ${new Date(a.ts).toLocaleTimeString()}`]));
+    item.appendChild(right);al.appendChild(item);
+  });
+  if(fa.length===0)al.appendChild(H('div',{style:{textAlign:'center',color:'var(--green)',fontSize:'13px',padding:'40px',fontWeight:'600'}},['✓ No threats detected']));
+  ac.appendChild(al);el.appendChild(ac);
+}
+
+// ─── TOPOLOGY ──────────────────────────────────────────────────────────────────
+function renderTopology(el){
+  const grid=H('div',{className:'grid-1-2'});
+  const side=H('div',{style:{display:'flex',flexDirection:'column',gap:'12px'}});
+  if(state.selVM){
+    const vm=state.selVM;
+    const dc=H('div',{className:'card'});
+    dc.appendChild(CardTitle('🖥','#2f81f7',`VM Inspector — ${vm}`));
+    const vmFlows=state.flows.filter(f=>f.src===vm||f.dst===vm);
+    const vmAlerts=state.alerts.filter(a=>a.src===vm||a.dst===vm);
+    [['VM',vm],['Role',ROLES[vm]],['Tenant',TENANTS[vm]],['Flows',vmFlows.length],['Threats',vmAlerts.length],['Avg Score',vmFlows.length>0?(vmFlows.reduce((a,f)=>a+(f.score||0),0)/vmFlows.length).toFixed(3):'—'],['Top Site',vmFlows[0]?.site||'—']].forEach(([l,v])=>{
+      const r=H('div',{style:{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid rgba(48,54,61,.5)',fontSize:'11px'}});
+      r.appendChild(H('span',{style:{color:'var(--text-muted)'}},[l]));
+      const val=l==='Tenant'?H('span',{style:{color:TC[v]||'var(--text)',fontWeight:'600',fontFamily:'IBM Plex Mono'}},[v]):H('span',{style:{color:'var(--text)',fontWeight:'600',fontFamily:'IBM Plex Mono'}},[String(v)]);
+      r.appendChild(val);dc.appendChild(r);
+    });
+    dc.appendChild(H('button',{style:{marginTop:'10px',padding:'7px',border:'1px solid var(--border)',background:'var(--bg3)',color:'var(--text-muted)',fontSize:'11px',borderRadius:'6px',cursor:'pointer',width:'100%'},onClick:()=>{state.selVM=null;renderContent();}},['Deselect VM']));
+    side.appendChild(dc);
+  } else {
+    const ic=H('div',{className:'card'});
+    ic.appendChild(CardTitle('🖥','#8b949e','VM Inspector'));
+    ic.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',lineHeight:'1.8',marginTop:'6px'}},['Click any VM node in the topology to inspect its role, tenant assignment, flow statistics, and active threat count.']));
+    side.appendChild(ic);
+  }
+  const hm=H('div',{className:'card'});
+  hm.appendChild(CardTitle('🔥','#f85149','Shadow Traffic Heatmap'));
+  hm.appendChild(buildHeatmap());
+  side.appendChild(hm);
+  grid.appendChild(side);
+  const lc=H('div',{className:'card'});
+  lc.appendChild(CardTitle('🗺','#2f81f7','VM Network Topology',''));
+  const cv=H('canvas',{id:'topo-canvas',className:'topo-canvas',height:'380'});cv.style.height='380px';
+  cv.addEventListener('click',e=>{
+    const rect=cv.getBoundingClientRect();const sc=cv.width/500;
+    const mx=(e.clientX-rect.left)*(cv.width/rect.width),my=(e.clientY-rect.top)*(cv.height/rect.height);
+    let hit=null;VMS.forEach(vm=>{const p=TPOS[vm];const cx=(p.x+24)*sc,cy=(p.y+24)*sc;if(Math.hypot(mx-cx,my-cy)<24*sc)hit=vm;});
+    state.selVM=state.selVM===hit?null:hit;renderContent();
+  });
+  lc.appendChild(cv);
+  const leg=H('div',{style:{display:'flex',gap:'16px',marginTop:'10px',flexWrap:'wrap'}});
+  Object.entries(TC).forEach(([t,c])=>{const r=H('div',{style:{display:'flex',alignItems:'center',gap:'5px',fontSize:'10px',color:c}});r.appendChild(H('div',{style:{width:'7px',height:'7px',borderRadius:'50%',background:c}}));r.appendChild(H('span',{},[`Tenant ${t.slice(1)}`]));leg.appendChild(r);});
+  lc.appendChild(leg);
+  grid.appendChild(lc);el.appendChild(grid);
+}
+
+function buildHeatmap(){
+  const wrap=H('div');
+  const grid=H('div',{className:'heatmap-grid',style:{gridTemplateColumns:`28px repeat(${VMS.length},1fr)`}});
+  grid.appendChild(H('div'));
+  VMS.forEach(v=>grid.appendChild(H('div',{style:{fontSize:'9px',color:'var(--text-dim)',textAlign:'center',paddingBottom:'3px',fontFamily:'IBM Plex Mono'}},[v.replace('vm-','')])));
+  VMS.forEach((src,si)=>{
+    grid.appendChild(H('div',{style:{fontSize:'9px',color:'var(--text-dim)',textAlign:'right',paddingRight:'4px',fontFamily:'IBM Plex Mono'}},[src.replace('vm-','')]));
+    VMS.forEach((dst,di)=>{
+      const v=si===di?-1:(state.heat[si]?.[di]||0);
+      const bg=v<0?'rgba(255,255,255,.02)':v>.8?'rgba(248,81,73,.5)':v>.6?'rgba(210,153,34,.4)':v>.4?'rgba(47,129,247,.35)':v>.2?'rgba(63,185,80,.2)':'rgba(63,185,80,.06)';
+      grid.appendChild(H('div',{title:`${src}→${dst}: ${v<0?'self':(v*100).toFixed(0)+'%'}`,style:{aspectRatio:'1',borderRadius:'3px',background:bg,transition:'background .6s',border:'1px solid rgba(255,255,255,.04)',cursor:'default'}}));
+    });
+  });
+  wrap.appendChild(grid);return wrap;
+}
+
+// ─── ANALYTICS ────────────────────────────────────────────────────────────────
+function renderAnalytics(el){
+  const r1=H('div',{className:'grid-2 mb-14'});
+  const t1=H('div',{className:'card'});t1.appendChild(CardTitle('📊','#f85149','Threat Severity Distribution'));
+  const c1=H('canvas',{id:'cbar-threats',height:'150',style:{width:'100%',display:'block'}});c1.style.height='150px';t1.appendChild(c1);
+  const t2=H('div',{className:'card'});t2.appendChild(CardTitle('📡','#2f81f7','Protocol Distribution'));
+  const c2=H('canvas',{id:'cbar-proto',height:'150',style:{width:'100%',display:'block'}});c2.style.height='150px';t2.appendChild(c2);
+  r1.appendChild(t1);r1.appendChild(t2);el.appendChild(r1);
+
+  const r2=H('div',{className:'grid-2'});
+  const t3=H('div',{className:'card'});t3.appendChild(CardTitle('🌐','#3fb950','Top Destination Sites'));
+  const siteCount={};
+  state.flows.forEach(f=>{if(f.site)siteCount[f.site]=(siteCount[f.site]||0)+f.bytes/1000;});
+  const topSites=Object.entries(siteCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxS=Math.max(...topSites.map(s=>s[1]),1);
+  const sw=H('div',{style:{marginTop:'4px'}});
+  topSites.forEach(([site,vol])=>{
+    const row=H('div',{className:'abar-row'});
+    row.appendChild(H('span',{className:'abar-label',title:site},[site]));
+    const bg=H('div',{className:'abar-track'});
+    bg.appendChild(H('div',{className:'abar-fill',style:{width:`${(vol/maxS)*100}%`,background:'linear-gradient(90deg,#2f81f7,#2f81f799)'}}));
+    row.appendChild(bg);row.appendChild(H('span',{className:'abar-val'},[vol.toFixed(0)+'KB']));
+    sw.appendChild(row);
+  });
+  t3.appendChild(sw);
+
+  const t4=H('div',{className:'card'});t4.appendChild(CardTitle('📋','#a371f7','Session Summary'));
+  [['Packets Captured',state.metrics.packetsCapt.toLocaleString()],['Total Flows',state.metrics.total.toLocaleString()],['Anomalies',state.metrics.anomalies.toLocaleString()],['Threats Found',state.metrics.threats.toLocaleString()],['Cross-Tenant Flows',state.metrics.crossTenant.toLocaleString()],['Packets Blocked',state.metrics.blocked.toLocaleString()],['Uptime',fmtUptime(state.uptime)],['Detection Threshold',state.threshold],['Refresh Rate',state.refreshRate+'ms'],['Training Samples',(state.trainData?.length||0).toString()]].forEach(([l,v])=>{
+    const row=H('div',{style:{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid rgba(48,54,61,.5)',fontSize:'11px'}});
+    row.appendChild(H('span',{style:{color:'var(--text-muted)'}},[l]));
+    row.appendChild(H('span',{style:{color:'var(--green)',fontWeight:'600',fontFamily:'IBM Plex Mono'}},[String(v)]));
+    t4.appendChild(row);
+  });
+  r2.appendChild(t3);r2.appendChild(t4);el.appendChild(r2);
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+function renderSettings(el){
+  const grid=H('div',{className:'settings-grid'});
+  const dc=H('div',{className:'card'});
+  dc.appendChild(CardTitle('⚙','#8b949e','Detection Settings'));
+  [{label:'Detection Threshold',desc:'Isolation Forest anomaly score cutoff (0.3–0.95)',value:state.threshold,min:.3,max:.95,step:.01,key:'threshold'},{label:'Refresh Rate (ms)',desc:'Flow & packet generation interval',value:state.refreshRate,min:200,max:3000,step:100,key:'refreshRate'}].forEach(s=>{
+    const row=H('div',{className:'range-wrap'});
+    const rh=H('div',{className:'range-hdr'});
+    const left=H('div');left.appendChild(H('div',{className:'range-label'},[s.label]));left.appendChild(H('div',{className:'range-desc'},[s.desc]));
+    const ve=H('div',{className:'range-val'},[String(s.value)]);
+    rh.appendChild(left);rh.appendChild(ve);row.appendChild(rh);
+    row.appendChild(H('input',{type:'range',min:s.min,max:s.max,step:s.step,value:s.value,onInput:e=>{state[s.key]=parseFloat(e.target.value);ve.textContent=e.target.value;restartInterval();}}));
+    dc.appendChild(row);
+  });
+  const sys=H('div',{className:'card'});
+  sys.appendChild(CardTitle('🖥','#3fb950','System Architecture'));
+  [['eBPF XDP Hook','TC ingress/egress, kernel 5.15+','#3fb950','RUNNING'],['Isolation Forest',`${state.trainData?.length||0} training samples`,'#3fb950','READY'],['Shadow Mapper','VM-to-VM invisible traffic','#2f81f7','ACTIVE'],['Behavior Profiler','CPU/mem cgroup monitoring','#2f81f7','ACTIVE'],['Packet Decoder','URL/site extraction','#a371f7','ACTIVE'],['Zero-Agent Mode','No guest-side software','#3fb950','ENABLED']].forEach(([l,d,c,s])=>{
+    const row=H('div',{className:'sys-item'});
+    const left=H('div',{className:'sys-item-info'});
+    left.appendChild(H('div',{className:'sys-item-name'},[l]));
+    left.appendChild(H('div',{className:'sys-item-desc'},[d]));
+    row.appendChild(left);row.appendChild(Tag(s,c));sys.appendChild(row);
+  });
+  const atk=H('div',{className:'card atk-card'});
+  atk.appendChild(CardTitle('⚠','#f85149','Attack Simulator'));
+  atk.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',marginBottom:'14px',lineHeight:'1.7',marginTop:'-4px'}},['Inject synthetic attack traffic to test detection. Auto-stops after 10 seconds.']));
+  atk.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text)',marginBottom:'5px',fontWeight:'600'}},['Attack Type']));
+  const atkSel=H('select',{onChange:e=>{state.atkType=e.target.value;}});
+  ATKTYPES.forEach(t=>{const o=H('option',{value:t},[t]);if(t===state.atkType)o.selected=true;atkSel.appendChild(o);});
+  atk.appendChild(atkSel);
+  atk.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text)',marginBottom:'5px',fontWeight:'600',marginTop:'12px'}},['Target VM']));
+  const tgtSel=H('select',{onChange:e=>{state.atkTarget=e.target.value;}});
+  VMS.forEach(v=>{const o=H('option',{value:v},[`${v} — ${ROLES[v]} [${TENANTS[v]}]`]);if(v===state.atkTarget)o.selected=true;tgtSel.appendChild(o);});
+  atk.appendChild(tgtSel);
+  const btnRow=H('div',{style:{display:'flex',gap:'8px',marginTop:'14px'}});
+  btnRow.appendChild(H('button',{style:{flex:'1',padding:'9px',border:'1px solid rgba(248,81,73,.4)',background:'var(--red-dim)',color:'#f85149',fontSize:'12px',borderRadius:'7px',cursor:'pointer',fontWeight:'700',transition:'all .2s'},onClick:launchAttack},['▶ Launch Attack']));
+  btnRow.appendChild(H('button',{style:{padding:'9px 14px',border:'1px solid var(--border)',background:'var(--bg3)',color:'var(--text-muted)',fontSize:'11px',borderRadius:'7px',cursor:'pointer'},onClick:()=>{state.atkActive=false;state.atkVM=null;notify('Attack stopped','#8b949e');}},['■ Stop']));
+  atk.appendChild(btnRow);
+  const about=H('div',{className:'card'});
+  about.appendChild(CardTitle('ℹ','#8b949e','About HyperShield'));
+  about.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',lineHeight:'1.9',marginTop:'-4px'}},['HyperShield Enterprise v3.0 — Hypervisor-level network security monitor operating completely outside guest VMs. No agents required.\n\nEngine: eBPF/XDP packet capture · Isolation Forest ML · Shadow traffic analysis · Real-time CPU profiling · Tenant isolation enforcement\n\nMode: Real Capture + Simulated Flows · Powered by Claude AI']));
+  // Response Policies card
+  const rp=H('div',{className:'card'+(state.autoBlock?' atk-card':'')});
+  rp.appendChild(CardTitle('🛡','#f85149','Response Policies'));
+  const abRow=H('div',{className:'sys-item'});
+  const abLeft=H('div',{className:'sys-item-info'});
+  abLeft.appendChild(H('div',{className:'sys-item-name'},['Auto-Block Mode']));
+  abLeft.appendChild(H('div',{className:'sys-item-desc'},['Automatically drop flows with anomaly score > threshold at hypervisor layer']));
+  abRow.appendChild(abLeft);
+  abRow.appendChild(Toggle(state.autoBlock,(v)=>{state.autoBlock=v;renderContent();notify(v?'🛡 Auto-Block ENABLED — high-risk flows will be dropped':'Auto-Block disabled',v?'#f85149':'#8b949e');}));
+  rp.appendChild(abRow);
+  const abStatus=H('div',{style:{marginTop:'10px',padding:'8px 12px',borderRadius:'6px',background:state.autoBlock?'var(--red-dim)':'var(--bg3)',border:`1px solid ${state.autoBlock?'rgba(248,81,73,.3)':'var(--border)'}`,fontSize:'11px',color:state.autoBlock?'var(--red)':'var(--text-muted)'}});
+  abStatus.textContent=state.autoBlock?`🛡 Active — ${state.metrics.blocked} flows blocked this session`:'⬜ Disabled — all flows pass through for monitoring only';
+  rp.appendChild(abStatus);
+  rp.appendChild(H('div',{style:{marginTop:'14px'}}));
+  rp.appendChild(H('button',{style:{width:'100%',padding:'8px',border:'1px solid rgba(63,185,80,.3)',background:'var(--green-dim)',color:'var(--green)',fontSize:'11px',borderRadius:'6px',cursor:'pointer',fontWeight:'600'},onClick:()=>{const exportData=[...state.flows.map(f=>({type:'FLOW',time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,score:f.score?.toFixed(4)||'0',site:f.site||'',status:f.isAtk?'THREAT':'OK'})),...state.alerts.map(a=>({type:'ALERT',time:new Date(a.ts).toISOString(),src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,bytes:a.bytes,score:a.score?.toFixed(4)||'0',site:a.site||'',status:a.severity}))];exportCSV(exportData,'hypershield-full-report.csv');}},['↓ Export Full Session Report (CSV)']));
+  grid.appendChild(dc);grid.appendChild(rp);grid.appendChild(atk);grid.appendChild(sys);grid.appendChild(about);
+  el.appendChild(grid);
+}
+
+function launchAttack(){
+  state.atkActive=true;state.atkVM=state.atkTarget;
+  const burst=Array.from({length:10},()=>{const f=genFlow(true);f.dst=state.atkTarget;f.atkType=state.atkType;f.score=.65+Math.random()*.32;f.site='malicious-c2.net';f.path='/exfil';f.url='https://malicious-c2.net/exfil';f.displayUrl='malicious-c2.net/exfil';return f;});
+  burst.forEach(f=>{
+    state.alerts.unshift({id:`ATK${Date.now()}${Math.random().toString(36).slice(2,5)}`,type:f.atkType||state.atkType,src:f.src,dst:f.dst,score:f.score,severity:'CRITICAL',protocol:f.protocol,port:f.port,ts:f.ts,bytes:f.bytes,packets:f.packets,url:f.url,displayUrl:f.displayUrl});
+  });
+  state.flows=[...burst,...state.flows].slice(0,100);
+  state.packets=[...burst,...state.packets].slice(0,200);
+  notify(`⚠ Attack: ${state.atkType} → ${state.atkTarget}`,'#f85149');
+  setTimeout(()=>{state.atkActive=false;state.atkVM=null;},10000);
+}
+
+// ─── TOGGLE HELPER ───────────────────────────────────────────────────────────
+function Toggle(on,onToggle,label){
+  const wrap=H('div',{className:'toggle-wrap',onClick:()=>onToggle(!on)});
+  const track=H('div',{className:'toggle-track',style:{background:on?'var(--red)':'var(--bg4)',border:`1px solid ${on?'var(--red)':'var(--border)'}` }});
+  track.appendChild(H('div',{className:'toggle-thumb',style:{left:on?'18px':'2px'}}));
+  wrap.appendChild(track);
+  if(label)wrap.appendChild(H('span',{className:'toggle-label',style:{color:on?'var(--red)':'var(--text-muted)'}},[label]));
+  return wrap;
+}
+
+// ─── EXPORT CSV ───────────────────────────────────────────────────────────────
+function exportCSV(data,filename){
+  if(!data.length)return notify('No data to export','#d29922');
+  const keys=Object.keys(data[0]).filter(k=>typeof data[0][k]!=='object'&&typeof data[0][k]!=='function');
+  const rows=[keys.join(','),...data.map(r=>keys.map(k=>{const v=String(r[k]||'').replace(/"/g,'""');return`"${v}"`;}).join(','))];
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+  notify(`✓ Exported ${data.length} rows → ${filename}`,'#3fb950');
+}
+
+// ─── KEYBOARD MODAL ───────────────────────────────────────────────────────────
+function showKeyboardModal(){
+  const overlay=H('div',{className:'kbd-modal-overlay',onClick:e=>{if(e.target===overlay)overlay.remove();}});
+  const modal=H('div',{className:'kbd-modal'});
+  const title=H('div',{className:'kbd-modal-title'});
+  title.appendChild(H('span',{},['Keyboard Shortcuts']));
+  title.appendChild(H('button',{style:{background:'none',border:'none',color:'var(--text-muted)',cursor:'pointer',fontSize:'16px'},onClick:()=>overlay.remove()},['✕']));
+  modal.appendChild(title);
+  const shortcuts=[
+    ['Dashboard','D'],['Traffic','T'],['Packets','P'],['Threats','H'],
+    ['Topology','O'],['Analytics','A'],['AI Chat','C'],['Settings','S'],
+    ['Pause / Resume','Space'],['Attack Sim','Ctrl+Shift+A'],['Export Flows','Ctrl+E'],['Shortcuts','?'],
+  ];
+  shortcuts.forEach(([desc,key])=>{
+    const row=H('div',{className:'kbd-row'});
+    row.appendChild(H('span',{className:'kbd-desc'},[desc]));
+    const kk=H('span',{className:'kbd-key'});
+    key.split('+').forEach((k,i)=>{if(i>0)kk.appendChild(document.createTextNode(' + '));kk.appendChild(H('kbd',{},[k]));});
+    row.appendChild(kk);modal.appendChild(row);
+  });
+  overlay.appendChild(modal);document.getElementById('app').appendChild(overlay);
+}
+
+// ─── AI CHAT ─────────────────────────────────────────────────────────────────
+const QUICK_PROMPTS=[
+  'Summarize current threats','Explain the top anomaly','Is my network safe?',
+  'What is the riskiest VM?','Check cross-tenant violations','Suggest mitigations',
+];
+async function sendChatMessage(msg){
+  if(!msg.trim()||state.chatLoading)return;
+  state.chatHistory.push({role:'user',content:msg});
+  state.chatLoading=true;renderChatMessages();scrollChatBottom();
+  const ctx=buildChatContext();
+  const messages=[
+    {role:'user',content:`You are HyperShield's embedded AI security analyst. Here is the current network security context:\n\n${ctx}\n\nUser question: ${msg}`}
+  ];
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages})
+    });
+    const data=await res.json();
+    const text=(data.content||[]).map(c=>c.text||'').join('').trim();
+    state.chatHistory.push({role:'assistant',content:text||'No response.'});
+  }catch(e){state.chatHistory.push({role:'assistant',content:'⚠ API error: '+e.message});}
+  state.chatLoading=false;renderChatMessages();scrollChatBottom();
+}
+function buildChatContext(){
+  const m=state.metrics;const topThreats=state.alerts.slice(0,5);
+  const topFlows=state.flows.filter(f=>f.score>.5).slice(0,5);
+  const protoCount={};state.flows.forEach(f=>{protoCount[f.protocol]=(protoCount[f.protocol]||0)+1;});
+  return[
+    `## Live Metrics`,
+    `Packets Captured: ${m.packetsCapt.toLocaleString()} | Anomalies: ${m.anomalies} | Active Threats: ${m.threats} | Cross-Tenant Flows: ${m.crossTenant} | Blocked: ${m.blocked}`,
+    `Threat Level: ${state.level} | Uptime: ${fmtUptime(state.uptime)} | Threshold: ${state.threshold} | Auto-Block: ${state.autoBlock?'ON':'OFF'}`,
+    `\n## Top Active Alerts (${state.alerts.length} total)`,
+    topThreats.length?topThreats.map(a=>`- [${a.severity}] ${a.type}: ${a.src}→${a.dst} via ${a.protocol}:${a.port}  score=${a.score.toFixed(3)}  site=${a.site||'—'}`).join('\n'):'No active threats.',
+    `\n## High-Score Flows`,
+    topFlows.length?topFlows.map(f=>`- ${f.src}→${f.dst} ${f.protocol} ${fmtBytes(f.bytes)} score=${f.score.toFixed(3)} ${f.displayUrl||''}`).join('\n'):'None.',
+    `\n## Protocol Mix`,Object.entries(protoCount).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${p}: ${n}`).join(' | ')||'—',
+    `\n## VM Tenancy`,VMS.map(v=>`${v}(${ROLES[v]},${TENANTS[v]})`).join(' | '),
+    `\nReal Packets Captured via PerformanceObserver: ${state.capturedPackets.length} | Capture Running: ${state.captureRunning}`,
+  ].join('\n');
+}
+function renderAIChat(el){
+  const wrap=H('div',{style:{display:'flex',flexDirection:'column',height:'calc(100vh - 142px)',background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:'10px',overflow:'hidden'}});
+  // Header
+  const hdr=H('div',{className:'chat-header'});
+  const hl=H('div',{style:{display:'flex',alignItems:'center',gap:'10px'}});
+  hl.appendChild(H('div',{style:{width:'28px',height:'28px',borderRadius:'7px',background:'linear-gradient(135deg,var(--purple),var(--blue))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',color:'#fff'}},['✦']));
+  const ht=H('div');
+  ht.appendChild(H('div',{style:{fontSize:'13px',fontWeight:'700',color:'var(--text)'}},['HyperShield AI — Powered by Claude']));
+  ht.appendChild(H('div',{style:{fontSize:'10px',color:'var(--text-muted)'}},[`Context: ${state.alerts.length} alerts · ${state.flows.length} flows · level: ${state.level}`]));
+  hl.appendChild(ht);hdr.appendChild(hl);
+  const hr2=H('div',{style:{display:'flex',gap:'8px',alignItems:'center'}});
+  hr2.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.chatHistory.map((m,i)=>({turn:i+1,role:m.role,content:m.content.slice(0,300)})),'hypershield-chat.csv')},['↓ Export Chat']));
+  hr2.appendChild(H('button',{style:{background:'none',border:'1px solid var(--border)',color:'var(--text-muted)',fontSize:'11px',padding:'4px 10px',borderRadius:'6px',cursor:'pointer'},onClick:()=>{state.chatHistory=[];renderContent();}},['Clear']));
+  hdr.appendChild(hr2);wrap.appendChild(hdr);
+  // Messages
+  const msgs=H('div',{className:'chat-messages',id:'chat-msgs'});
+  if(state.chatHistory.length===0){
+    const welcome=H('div',{style:{margin:'auto',textAlign:'center',padding:'40px 20px',maxWidth:'380px'}});
+    welcome.appendChild(H('div',{style:{fontSize:'36px',marginBottom:'14px'}},['✦']));
+    welcome.appendChild(H('div',{style:{fontSize:'15px',fontWeight:'700',color:'var(--text)',marginBottom:'8px'}},[' HyperShield AI Analyst']));
+    welcome.appendChild(H('div',{style:{fontSize:'12px',color:'var(--text-muted)',lineHeight:'1.8'}},[' Ask me anything about your network: threat analysis, anomaly explanations, remediation advice, or a full security summary. I have full access to your live metrics, flows, and alerts.']));
+    msgs.appendChild(welcome);
+  } else renderChatBubbles(msgs);
+  if(state.chatLoading){
+    const thinking=H('div',{className:'chat-bubble ai',style:{alignSelf:'flex-start'}});
+    const td=H('div',{className:'chat-thinking'});
+    td.appendChild(H('span'));td.appendChild(H('span'));td.appendChild(H('span'));
+    thinking.appendChild(td);msgs.appendChild(thinking);
+  }
+  wrap.appendChild(msgs);
+  // Quick prompts
+  const qw=H('div',{className:'chat-quick'});
+  qw.appendChild(H('span',{style:{fontSize:'10px',color:'var(--text-dim)',alignSelf:'center',marginRight:'2px'}},['Quick:']));
+  QUICK_PROMPTS.forEach(q=>{
+    qw.appendChild(H('button',{className:'chat-pill',onClick:()=>{const inp=document.getElementById('chat-inp');if(inp)inp.value=q;sendChatMessage(q);}},[q]));
+  });
+  wrap.appendChild(qw);
+  // Input
+  const iw=H('div',{className:'chat-input-wrap'});
+  const inp=H('textarea',{id:'chat-inp',className:'chat-input',placeholder:'Ask about threats, anomalies, VMs, or request a security report…',onKeydown:e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const v=inp.value.trim();inp.value='';sendChatMessage(v);}}});
+  iw.appendChild(inp);
+  iw.appendChild(H('button',{className:'chat-send',disabled:state.chatLoading,onClick:()=>{const v=inp.value.trim();inp.value='';sendChatMessage(v);}},['Send']));
+  wrap.appendChild(iw);
+  el.appendChild(wrap);
+  setTimeout(()=>scrollChatBottom(),50);
+}
+function renderChatBubbles(container){
+  state.chatHistory.forEach(m=>{
+    const bubble=H('div',{className:`chat-bubble ${m.role==='user'?'user':'ai'}`});
+    if(m.role==='assistant'){
+      const html=m.content.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+      bubble.innerHTML=html;
+    } else bubble.textContent=m.content;
+    container.appendChild(bubble);
+  });
+}
+function renderChatMessages(){
+  const msgs=document.getElementById('chat-msgs');if(!msgs)return;
+  msgs.innerHTML='';renderChatBubbles(msgs);
+  if(state.chatLoading){
+    const t=H('div',{className:'chat-bubble ai'});
+    const td=H('div',{className:'chat-thinking'});
+    td.appendChild(H('span'));td.appendChild(H('span'));td.appendChild(H('span'));
+    t.appendChild(td);msgs.appendChild(t);
+  }
+}
+function scrollChatBottom(){const m=document.getElementById('chat-msgs');if(m)m.scrollTop=m.scrollHeight;}
+
+// ─── CHARTS ──────────────────────────────────────────────────────────────────
+function drawCharts(){
+  const dc=(id,data,color)=>{const cv=document.getElementById(id);if(!cv)return;cv.width=cv.offsetWidth||300;cv.height=cv.offsetHeight||60;drawLine(cv,data,color);};
+  if(state.tab==='Dashboard'){dc('cvol',state.volHist,'#2f81f7');dc('cscore',state.scoreHist,'#f85149');dc('cscoreavg',state.scoreHist.map(x=>({v:x.avg})),'#3fb950');dc('volmain',state.volHist,'#2f81f7');}
+  if(state.tab==='Traffic'){dc('clat',state.latHist,'#d29922');dc('ccpu',state.cpuHist,'#f85149');}
+  if(state.tab==='Analytics'){
+    drawBar('cbar-threats',['CRITICAL','HIGH','MEDIUM'].map(s=>({label:s,value:state.alerts.filter(a=>a.severity===s).length,color:sevCol(s)})));
+    drawBar('cbar-proto',PROTOCOLS.map(p=>({label:p,value:state.flows.filter(f=>f.protocol===p).length,color:'#2f81f7'})));
+  }
+}
+
+// ─── DATA TICK ───────────────────────────────────────────────────────────────
+function tick(){
+  if(state.paused)return;
+  const batch=Array.from({length:4},()=>genFlow());
+  batch.forEach(f=>{
+    state.metrics.packetsCapt+=Math.round(f.packets);
+    if(state.trainData.length>=60){
+      const pt={bytes:f.bytes,packets:f.packets,retransmits:f.retransmits,cpu:f.cpu,lat:f.lat};
+      f.score=iScore(state.trainData,pt,25,64);state.trainData.push(pt);
+      if(state.trainData.length>300)state.trainData.shift();
+    } else f.score=Math.random()*.3;
+    if(f.score>state.threshold||f.isAtk){
+      const sv=f.score>.72?'CRITICAL':f.score>.60?'HIGH':'MEDIUM';
+      state.alerts.unshift({id:`a${Date.now()}${Math.random().toString(36).slice(2,5)}`,type:f.isAtk?ATKTYPES[Math.floor(Math.random()*ATKTYPES.length)]:'Anomalous Flow',src:f.src,dst:f.dst,score:f.score,severity:sv,protocol:f.protocol,port:f.port,ts:f.ts,bytes:f.bytes,packets:f.packets,url:f.url,displayUrl:f.displayUrl,site:f.site});
+      if(sv==='CRITICAL')notify(`🔴 ${f.src}→${f.dst} · ${f.site}`,'#f85149');
+      state.alerts=state.alerts.slice(0,60);
+    }
+  });
+  state.flows=[...batch,...state.flows].slice(0,120);
+  state.packets=[...batch,...state.packets].slice(0,200);
+  if(state.captureRunning&&state.tab==='Packets')liveUpdateCapStats();
+  batch.forEach(f=>{const si=VMS.indexOf(f.src),di=VMS.indexOf(f.dst);if(si>=0&&di>=0&&si!==di)state.heat[si][di]=Math.min(1,(state.heat[si][di]||0)*.94+f.bytes/1400000);});
+  const tl=new Date().toLocaleTimeString();const scores=batch.map(f=>f.score||0);
+  state.scoreHist=[...state.scoreHist,{t:tl,v:Math.max(...scores),avg:scores.reduce((a,b)=>a+b,0)/scores.length}].slice(-90);
+  state.volHist=[...state.volHist,{t:tl,v:batch.reduce((a,f)=>a+f.bytes,0)/1000}].slice(-90);
+  state.latHist=[...state.latHist,{t:tl,v:batch.reduce((a,f)=>a+f.lat,0)/batch.length}].slice(-90);
+  state.cpuHist=[...state.cpuHist,{t:tl,v:batch.reduce((a,f)=>a+f.cpu,0)/batch.length*100}].slice(-90);
+  state.metrics.total+=batch.length;state.metrics.anomalies+=batch.filter(f=>f.score>state.threshold).length;
+  state.metrics.threats+=batch.filter(f=>f.isAtk).length;state.metrics.crossTenant+=batch.filter(f=>f.crossTenant).length;
+  const newBlocked=batch.filter(f=>f.score>.72).length;
+  state.metrics.blocked+=newBlocked;
+  if(state.autoBlock&&newBlocked>0)notify(`🛡 Auto-blocked ${newBlocked} flow(s)`,'#f85149');
+  const mx=Math.max(...scores);
+  state.level=mx>.72?'CRITICAL':mx>.60?'HIGH':mx>.45?'MEDIUM':'NORMAL';
+  const lc=levelColor(state.level);
+  const ld=document.querySelector('.level-dot'),ll=document.querySelector('.level-lbl');
+  if(ld){ld.style.background=lc;ld.style.boxShadow=`0 0 7px ${lc}`;ld.style.animation=state.level!=='NORMAL'?'pulse .8s infinite':'none';}
+  if(ll){ll.style.color=lc;ll.textContent=state.level;}
+  const sv=document.querySelectorAll('.stat-value');
+  if(sv[0])sv[0].textContent=state.metrics.packetsCapt.toLocaleString();
+  if(sv[1])sv[1].textContent=state.metrics.anomalies.toLocaleString();
+  if(sv[2])sv[2].textContent=state.metrics.threats.toLocaleString();
+  if(sv[3])sv[3].textContent=state.metrics.crossTenant.toLocaleString();
+  if(sv[4])sv[4].textContent=state.metrics.blocked.toLocaleString();
+  if(state.tab==='Dashboard'){
+    const feed=document.getElementById('live-feed');
+    if(feed){
+      batch.slice(0,2).reverse().forEach(p=>{feed.insertBefore(buildFeedItem(p),feed.firstChild);});
+      while(feed.children.length>15)feed.removeChild(feed.lastChild);
+    }
+  }
+  if(['Dashboard','Traffic','Analytics'].includes(state.tab))requestAnimationFrame(()=>drawCharts());
+  if(['Traffic','Threats'].includes(state.tab))renderContent();
+}
+function restartInterval(){if(_interval)clearInterval(_interval);_interval=setInterval(()=>tick(),state.refreshRate);}
+
+// ─── MAIN RENDER ─────────────────────────────────────────────────────────────
+let _interval=null,_uptimeInterval=null,_topoAnim=null;
+function render(){
+  const app=document.getElementById('app');if(!app)return;
+  app.innerHTML='';
+  // TOPBAR
+  const top=H('div',{className:'topbar'});
+  const brand=H('div',{className:`brand${state.sideOpen?'':' slim'}`});
+  brand.appendChild(H('button',{className:'hamburger',onClick:()=>{state.sideOpen=!state.sideOpen;render();}},['☰']));
+  if(state.sideOpen){
+    brand.appendChild(H('div',{className:'brand-icon'},['⬡']));
+    const bt=H('div',{className:'brand-text'});
+    bt.appendChild(H('div',{className:'brand-name'},['HYPERSHIELD']));
+    bt.appendChild(H('div',{className:'brand-sub'},['Enterprise Security Monitor']));
+    brand.appendChild(bt);
+  }
+  top.appendChild(brand);
+  const tabs=H('div',{className:'nav-tabs'});
+  const tabIcons={'Dashboard':'📊','Traffic':'⬡','Packets':'📦','Threats':'🚨','Topology':'🗺','Analytics':'📈','AI Chat':'✦','Settings':'⚙'};
+  TABS.forEach(t=>{
+    const b=H('button',{className:`nav-tab${state.tab===t?' active':''}`,onClick:()=>{state.tab=t;render();}});
+    b.appendChild(H('span',{},[tabIcons[t]||'']));b.appendChild(H('span',{},[' '+t]));
+    if(t==='Threats'&&state.alerts.filter(a=>a.severity==='CRITICAL').length>0){const bd=H('span',{className:'tab-badge'},[String(state.alerts.filter(a=>a.severity==='CRITICAL').length)]);b.appendChild(bd);}
+    tabs.appendChild(b);
+  });
+  top.appendChild(tabs);
+  const tr=H('div',{className:'topbar-right'});
+  const sw=H('div',{className:'search-wrap'});
+  sw.appendChild(H('span',{className:'search-icon'},['⌕']));
+  sw.appendChild(H('input',{type:'text',className:'search-input',value:state.filter,placeholder:'Search flows, sites…',onInput:e=>{state.filter=e.target.value;renderContent();}}));
+  tr.appendChild(sw);
+  const lc=levelColor(state.level);
+  const pb=H('button',{className:'pause-btn',style:{border:`1px solid ${state.paused?'#d29922':'#3fb950'}55`,background:state.paused?'var(--orange-dim)':'var(--green-dim)',color:state.paused?'#d29922':'#3fb950'},onClick:()=>{state.paused=!state.paused;render();}},[state.paused?'▶ Resume':'⏸ Pause']);
+  tr.appendChild(pb);
+  const lp=H('div',{className:'level-pill'});
+  const ld=H('div',{className:'level-dot',style:{background:lc,boxShadow:`0 0 7px ${lc}`,animation:state.level!=='NORMAL'?'pulse .8s infinite':'none'}});
+  lp.appendChild(ld);lp.appendChild(H('span',{className:'level-lbl',style:{color:lc}},[state.level]));
+  tr.appendChild(lp);
+  tr.appendChild(H('button',{title:'Keyboard shortcuts (?)',style:{background:'none',border:'1px solid var(--border)',color:'var(--text-dim)',width:'26px',height:'26px',borderRadius:'6px',cursor:'pointer',fontSize:'12px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:'0'},onClick:showKeyboardModal},['?']));
+  tr.appendChild(H('span',{className:'uptime-chip',id:'uptime-el'},[fmtUptime(state.uptime)]));
+  top.appendChild(tr);app.appendChild(top);
+
+  // MAIN
+  const main=H('div',{className:'main-wrap'});
+  const sidebar=H('div',{className:`sidebar${state.sideOpen?'':' slim'}`});
+  const inner=H('div',{className:'sidebar-inner'});
+  inner.appendChild(H('div',{className:'nav-group-label'},['Monitor']));
+  const sIcons={'Dashboard':'📊','Traffic':'⬡','Packets':'📦','Threats':'🚨','Topology':'🗺','Analytics':'📈','AI Chat':'✦','Settings':'⚙'};
+  TABS.forEach(t=>{
+    const b=H('button',{className:`side-item${state.tab===t?' active':''}`,onClick:()=>{state.tab=t;renderContent();}});
+    b.appendChild(H('span',{className:'s-icon'},[sIcons[t]]));b.appendChild(H('span',{},[t]));
+    inner.appendChild(b);
+  });
+  const sf=H('div',{className:'side-footer'});
+  sf.appendChild(H('div',{className:'side-status-title'},['System Status']));
+  [['eBPF Hook','#3fb950'],['ML Engine','#3fb950'],['Shadow Map','#2f81f7'],['Profiler','#2f81f7'],['Capture','#3fb950']].forEach(([l,c])=>{
+    const r=H('div',{className:'status-item'});r.appendChild(H('div',{className:'status-dot',style:{background:c}}));r.appendChild(H('span',{className:'status-label'},[l]));sf.appendChild(r);
+  });
+  sf.appendChild(H('div',{className:'uptime-display',id:'uptime-side'},[fmtUptime(state.uptime)]));
+  inner.appendChild(sf);sidebar.appendChild(inner);main.appendChild(sidebar);
+  const content=H('div',{id:'main-content',className:'content'});
+  main.appendChild(content);app.appendChild(main);
+  renderContent();
+  startAnimLoop();
+}
+
+function startAnimLoop(){
+  if(_topoAnim)cancelAnimationFrame(_topoAnim);
+  function loop(){
+    if(state.tab==='Topology'){const cv=document.getElementById('topo-canvas');if(cv){cv.width=cv.offsetWidth||460;cv.height=380;drawTopology(cv);}}
+    updatePacketStream();_topoAnim=requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function renderContent(){
+  const content=document.getElementById('main-content');if(!content)return;
+  content.innerHTML='';
+  if(state.tab==='Dashboard')renderDashboard(content);
+  else if(state.tab==='Traffic')renderTraffic(content);
+  else if(state.tab==='Packets')renderPackets(content);
+  else if(state.tab==='Threats')renderThreats(content);
+  else if(state.tab==='Topology')renderTopology(content);
+  else if(state.tab==='Analytics')renderAnalytics(content);
+  else if(state.tab==='AI Chat')renderAIChat(content);
+  else if(state.tab==='Settings')renderSettings(content);
+  requestAnimationFrame(()=>drawCharts());
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+state.trainData=Array.from({length:120},()=>{const f=genFlow(false);return{bytes:f.bytes,packets:f.packets,retransmits:f.retransmits,cpu:f.cpu,lat:f.lat};});
+for(let i=0;i<20;i++){const f=genFlow();state.flows.push(f);state.packets.push(f);state.metrics.packetsCapt+=Math.round(f.packets);state.metrics.total++;}
+detectLocalIP();initRealCapture();startProbeLoop();
+_uptimeInterval=setInterval(()=>{
+  state.uptime++;
+  const e1=document.getElementById('uptime-el'),e2=document.getElementById('uptime-side');
+  if(e1)e1.textContent=fmtUptime(state.uptime);if(e2)e2.textContent=fmtUptime(state.uptime);
+},1000);
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  const map={d:'Dashboard',t:'Traffic',p:'Packets',h:'Threats',o:'Topology',a:'Analytics',c:'AI Chat',s:'Settings'};
+  if(map[e.key.toLowerCase()]){state.tab=map[e.key.toLowerCase()];render();return;}
+  if(e.key===' '){e.preventDefault();state.paused=!state.paused;render();return;}
+  if(e.key==='?'){showKeyboardModal();return;}
+  if(e.ctrlKey&&e.key.toLowerCase()==='e'){e.preventDefault();exportCSV(state.flows.map(f=>({id:f.id,time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,packets:Math.round(f.packets),score:f.score?.toFixed(4)||'0',site:f.site||'',url:f.url||''})),'hypershield-flows.csv');return;}
+  if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='a'){launchAttack();return;}
+});
+
+// Welcome chat message
+state.chatHistory.push({role:'assistant',content:'**Welcome to HyperShield AI.** I\'m your embedded security analyst powered by Claude.\n\nI have real-time access to your network flows, anomaly scores, threat alerts, VM topology, and capture data. Ask me anything — from "summarize current threats" to "explain why vm-03 has a high anomaly score" or "generate a security incident report".'});
+
+render();restartInterval();
+</script>
+</body>
+</html>
