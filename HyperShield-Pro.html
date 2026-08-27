@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>HyperShield — Enterprise Security Monitor</title>
+<title>HYPERVISOR NETWORK SECURITY — Hypervisor Network Security Monitor</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -432,6 +432,10 @@ body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',sans-
 }
 .threat-item:hover{transform:translateX(2px)}
 
+/* ACADEMIC REPORT */
+.report-export-btn{width:100%;padding:8px 10px;border:1px solid rgba(47,129,247,.35);background:var(--blue-dim);color:var(--blue);font-size:11px;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:700;transition:all .15s}
+.report-export-btn:hover{background:rgba(47,129,247,.25);border-color:rgba(47,129,247,.6)}
+
 /* SETTINGS */
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .range-wrap{margin-bottom:16px}
@@ -849,7 +853,7 @@ async function analyzeWithClaude(pkt){
   const timingStr=pkt.realData?`DNS:${pkt.timing.dns}ms | TCP:${pkt.timing.tcp}ms | TLS:${pkt.timing.tls}ms | TTFB:${pkt.timing.ttfb}ms | Transfer:${pkt.timing.transfer}ms | Total:${pkt.timing.total}ms`:'N/A (simulated)';
   const sizeStr=pkt.realData?`Wire:${pkt.sizes.transfer}B | Encoded:${pkt.sizes.encoded}B | Decoded:${pkt.sizes.decoded}B`:`~${pkt.pktLen}B estimated`;
   const dataNote=pkt.realData?'⚡ REAL — captured via browser PerformanceObserver':'Simulated flow';
-  const prompt=`You are an expert network security analyst embedded in HyperShield — an enterprise hypervisor security monitor. Analyze the following captured packet with precision.
+  const prompt=`You are an expert network security analyst embedded in HYPERVISOR NETWORK SECURITY — an enterprise hypervisor security monitor. Analyze the following captured packet with precision.
 
 ${dataNote}
 Packet #${pkt.pktNum} — ${new Date(pkt.ts).toISOString()}
@@ -985,8 +989,8 @@ function buildFeedItem(p){
 function renderTraffic(el){
   if(state.autoBlock)el.appendChild(H('div',{className:'autoblock-banner'},['🛡 AUTO-BLOCK ACTIVE — flows with anomaly score > 0.72 are being dropped at the hypervisor layer']));
   const toprow=H('div',{style:{display:'flex',justifyContent:'flex-end',marginBottom:'10px',gap:'8px'}});
-  toprow.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.flows.map(f=>({id:f.id,time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,packets:Math.round(f.packets),score:f.score.toFixed(4),crossTenant:f.crossTenant,threat:f.isAtk,site:f.site||'',url:f.url||''})),'hypershield-flows.csv')},['↓ Export Flows CSV']));
-  toprow.appendChild(H('button',{className:'export-btn',style:{borderColor:'rgba(248,81,73,.3)',background:'var(--red-dim)',color:'var(--red)'},onClick:()=>exportCSV(state.alerts.map(a=>({id:a.id,time:new Date(a.ts).toISOString(),type:a.type,severity:a.severity,src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,score:a.score.toFixed(4),site:a.site||'',url:a.url||''})),'hypershield-alerts.csv')},['↓ Export Alerts CSV']));
+  toprow.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.flows.map(f=>({id:f.id,time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,packets:Math.round(f.packets),score:f.score.toFixed(4),crossTenant:f.crossTenant,threat:f.isAtk,site:f.site||'',url:f.url||''})),'hypervisor-network-security-flows.csv')},['↓ Export Flows CSV']));
+  toprow.appendChild(H('button',{className:'export-btn',style:{borderColor:'rgba(248,81,73,.3)',background:'var(--red-dim)',color:'var(--red)'},onClick:()=>exportCSV(state.alerts.map(a=>({id:a.id,time:new Date(a.ts).toISOString(),type:a.type,severity:a.severity,src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,score:a.score.toFixed(4),site:a.site||'',url:a.url||''})),'hypervisor-network-security-alerts.csv')},['↓ Export Alerts CSV']));
   el.appendChild(toprow);
   const r1=H('div',{className:'grid-2 mb-14'});
   const lc=H('div',{className:'card'});
@@ -1241,7 +1245,7 @@ function renderThreats(el){
   const top=H('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}});
   top.appendChild(H('div',{style:{fontSize:'16px',fontWeight:'700',color:'var(--red)'}},[' Threat Intelligence Center']));
   const clr=H('button',{style:{padding:'6px 14px',border:'1px solid var(--border)',background:'var(--bg3)',color:'var(--text-muted)',fontSize:'11px',borderRadius:'6px',cursor:'pointer'},onClick:()=>{state.alerts=[];renderContent();}},['✕ Clear All']);
-  top.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.alerts.map(a=>({id:a.id,time:new Date(a.ts).toISOString(),type:a.type,severity:a.severity,src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,score:a.score.toFixed(4),site:a.site||'',url:a.url||''})),'hypershield-alerts.csv')},['↓ Export CSV']));
+  top.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.alerts.map(a=>({id:a.id,time:new Date(a.ts).toISOString(),type:a.type,severity:a.severity,src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,score:a.score.toFixed(4),site:a.site||'',url:a.url||''})),'hypervisor-network-security-alerts.csv')},['↓ Export CSV']));
   top.appendChild(H('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},[ Toggle(state.autoBlock,(v)=>{state.autoBlock=v;renderContent();}), H('span',{style:{fontSize:'11px',color:state.autoBlock?'var(--red)':'var(--text-muted)',fontWeight:'600'}},['Auto-Block'])]));
   top.appendChild(clr);el.appendChild(top);
 
@@ -1413,8 +1417,13 @@ function renderSettings(el){
   btnRow.appendChild(H('button',{style:{padding:'9px 14px',border:'1px solid var(--border)',background:'var(--bg3)',color:'var(--text-muted)',fontSize:'11px',borderRadius:'7px',cursor:'pointer'},onClick:()=>{state.atkActive=false;state.atkVM=null;notify('Attack stopped','#8b949e');}},['■ Stop']));
   atk.appendChild(btnRow);
   const about=H('div',{className:'card'});
-  about.appendChild(CardTitle('ℹ','#8b949e','About HyperShield'));
-  about.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',lineHeight:'1.9',marginTop:'-4px'}},['HyperShield Enterprise v3.0 — Hypervisor-level network security monitor operating completely outside guest VMs. No agents required.\n\nEngine: eBPF/XDP packet capture · Isolation Forest ML · Shadow traffic analysis · Real-time CPU profiling · Tenant isolation enforcement\n\nMode: Real Capture + Simulated Flows · Powered by Claude AI']));
+  about.appendChild(CardTitle('ℹ','#8b949e','About HYPERVISOR NETWORK SECURITY'));
+  about.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',lineHeight:'1.9',marginTop:'-4px'}},['HYPERVISOR NETWORK SECURITY Enterprise v3.0 — Hypervisor-level network security monitor operating completely outside guest VMs. No agents required.\n\nEngine: eBPF/XDP packet capture · Isolation Forest ML · Shadow traffic analysis · Real-time CPU profiling · Tenant isolation enforcement\n\nMode: Real Capture + Simulated Flows · Powered by Claude AI']));
+  const report=H('div',{className:'card report-card'});
+  report.appendChild(CardTitle('▣','#2f81f7','Academic Report Output'));
+  report.appendChild(H('div',{style:{fontSize:'11px',color:'var(--text-muted)',lineHeight:'1.7',marginTop:'-4px',marginBottom:'12px'}},['Download the revised academic report with the reference-style cover, certificate, declaration, contents, figure index, and hypervisor-network-security chapter structure.']));
+  report.appendChild(H('button',{className:'report-export-btn',onClick:downloadAcademicReport},['↓ Download Revised Report (PDF)']));
+  grid.appendChild(report);
   // Response Policies card
   const rp=H('div',{className:'card'+(state.autoBlock?' atk-card':'')});
   rp.appendChild(CardTitle('🛡','#f85149','Response Policies'));
@@ -1429,7 +1438,7 @@ function renderSettings(el){
   abStatus.textContent=state.autoBlock?`🛡 Active — ${state.metrics.blocked} flows blocked this session`:'⬜ Disabled — all flows pass through for monitoring only';
   rp.appendChild(abStatus);
   rp.appendChild(H('div',{style:{marginTop:'14px'}}));
-  rp.appendChild(H('button',{style:{width:'100%',padding:'8px',border:'1px solid rgba(63,185,80,.3)',background:'var(--green-dim)',color:'var(--green)',fontSize:'11px',borderRadius:'6px',cursor:'pointer',fontWeight:'600'},onClick:()=>{const exportData=[...state.flows.map(f=>({type:'FLOW',time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,score:f.score?.toFixed(4)||'0',site:f.site||'',status:f.isAtk?'THREAT':'OK'})),...state.alerts.map(a=>({type:'ALERT',time:new Date(a.ts).toISOString(),src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,bytes:a.bytes,score:a.score?.toFixed(4)||'0',site:a.site||'',status:a.severity}))];exportCSV(exportData,'hypershield-full-report.csv');}},['↓ Export Full Session Report (CSV)']));
+  rp.appendChild(H('button',{style:{width:'100%',padding:'8px',border:'1px solid rgba(63,185,80,.3)',background:'var(--green-dim)',color:'var(--green)',fontSize:'11px',borderRadius:'6px',cursor:'pointer',fontWeight:'600'},onClick:()=>{const exportData=[...state.flows.map(f=>({type:'FLOW',time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,score:f.score?.toFixed(4)||'0',site:f.site||'',status:f.isAtk?'THREAT':'OK'})),...state.alerts.map(a=>({type:'ALERT',time:new Date(a.ts).toISOString(),src:a.src,dst:a.dst,protocol:a.protocol,port:a.port,bytes:a.bytes,score:a.score?.toFixed(4)||'0',site:a.site||'',status:a.severity}))];exportCSV(exportData,'hypervisor-network-security-full-report.csv');}},['↓ Export Full Session Report (CSV)']));
   grid.appendChild(dc);grid.appendChild(rp);grid.appendChild(atk);grid.appendChild(sys);grid.appendChild(about);
   el.appendChild(grid);
 }
@@ -1454,6 +1463,15 @@ function Toggle(on,onToggle,label){
   wrap.appendChild(track);
   if(label)wrap.appendChild(H('span',{className:'toggle-label',style:{color:on?'var(--red)':'var(--text-muted)'}},[label]));
   return wrap;
+}
+
+// ─── ACADEMIC REPORT EXPORT ───────────────────────────────────────────────────
+function downloadAcademicReport(){
+  const a=document.createElement('a');
+  a.href='Hypervisor_Network_Security_Revised_Report.pdf';
+  a.download='Hypervisor_Network_Security_Revised_Report.pdf';
+  a.click();
+  notify('✓ Download started — HYPERVISOR NETWORK SECURITY report','#2f81f7');
 }
 
 // ─── EXPORT CSV ───────────────────────────────────────────────────────────────
@@ -1500,7 +1518,7 @@ async function sendChatMessage(msg){
   state.chatLoading=true;renderChatMessages();scrollChatBottom();
   const ctx=buildChatContext();
   const messages=[
-    {role:'user',content:`You are HyperShield's embedded AI security analyst. Here is the current network security context:\n\n${ctx}\n\nUser question: ${msg}`}
+    {role:'user',content:`You are HYPERVISOR NETWORK SECURITY's embedded AI security analyst. Here is the current network security context:\n\n${ctx}\n\nUser question: ${msg}`}
   ];
   try{
     const res=await fetch('https://api.anthropic.com/v1/messages',{
@@ -1537,11 +1555,11 @@ function renderAIChat(el){
   const hl=H('div',{style:{display:'flex',alignItems:'center',gap:'10px'}});
   hl.appendChild(H('div',{style:{width:'28px',height:'28px',borderRadius:'7px',background:'linear-gradient(135deg,var(--purple),var(--blue))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'13px',color:'#fff'}},['✦']));
   const ht=H('div');
-  ht.appendChild(H('div',{style:{fontSize:'13px',fontWeight:'700',color:'var(--text)'}},['HyperShield AI — Powered by Claude']));
+  ht.appendChild(H('div',{style:{fontSize:'13px',fontWeight:'700',color:'var(--text)'}},['HYPERVISOR NETWORK SECURITY AI — Powered by Claude']));
   ht.appendChild(H('div',{style:{fontSize:'10px',color:'var(--text-muted)'}},[`Context: ${state.alerts.length} alerts · ${state.flows.length} flows · level: ${state.level}`]));
   hl.appendChild(ht);hdr.appendChild(hl);
   const hr2=H('div',{style:{display:'flex',gap:'8px',alignItems:'center'}});
-  hr2.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.chatHistory.map((m,i)=>({turn:i+1,role:m.role,content:m.content.slice(0,300)})),'hypershield-chat.csv')},['↓ Export Chat']));
+  hr2.appendChild(H('button',{className:'export-btn',onClick:()=>exportCSV(state.chatHistory.map((m,i)=>({turn:i+1,role:m.role,content:m.content.slice(0,300)})),'hypervisor-network-security-chat.csv')},['↓ Export Chat']));
   hr2.appendChild(H('button',{style:{background:'none',border:'1px solid var(--border)',color:'var(--text-muted)',fontSize:'11px',padding:'4px 10px',borderRadius:'6px',cursor:'pointer'},onClick:()=>{state.chatHistory=[];renderContent();}},['Clear']));
   hdr.appendChild(hr2);wrap.appendChild(hdr);
   // Messages
@@ -1549,7 +1567,7 @@ function renderAIChat(el){
   if(state.chatHistory.length===0){
     const welcome=H('div',{style:{margin:'auto',textAlign:'center',padding:'40px 20px',maxWidth:'380px'}});
     welcome.appendChild(H('div',{style:{fontSize:'36px',marginBottom:'14px'}},['✦']));
-    welcome.appendChild(H('div',{style:{fontSize:'15px',fontWeight:'700',color:'var(--text)',marginBottom:'8px'}},[' HyperShield AI Analyst']));
+    welcome.appendChild(H('div',{style:{fontSize:'15px',fontWeight:'700',color:'var(--text)',marginBottom:'8px'}},[' HYPERVISOR NETWORK SECURITY AI Analyst']));
     welcome.appendChild(H('div',{style:{fontSize:'12px',color:'var(--text-muted)',lineHeight:'1.8'}},[' Ask me anything about your network: threat analysis, anomaly explanations, remediation advice, or a full security summary. I have full access to your live metrics, flows, and alerts.']));
     msgs.appendChild(welcome);
   } else renderChatBubbles(msgs);
@@ -1677,8 +1695,8 @@ function render(){
   if(state.sideOpen){
     brand.appendChild(H('div',{className:'brand-icon'},['⬡']));
     const bt=H('div',{className:'brand-text'});
-    bt.appendChild(H('div',{className:'brand-name'},['HYPERSHIELD']));
-    bt.appendChild(H('div',{className:'brand-sub'},['Enterprise Security Monitor']));
+    bt.appendChild(H('div',{className:'brand-name'},['HYPERVISOR']));
+    bt.appendChild(H('div',{className:'brand-sub'},['NETWORK SECURITY']));
     brand.appendChild(bt);
   }
   top.appendChild(brand);
@@ -1770,7 +1788,7 @@ document.addEventListener('keydown',e=>{
   if(map[e.key.toLowerCase()]){state.tab=map[e.key.toLowerCase()];render();return;}
   if(e.key===' '){e.preventDefault();state.paused=!state.paused;render();return;}
   if(e.key==='?'){showKeyboardModal();return;}
-  if(e.ctrlKey&&e.key.toLowerCase()==='e'){e.preventDefault();exportCSV(state.flows.map(f=>({id:f.id,time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,packets:Math.round(f.packets),score:f.score?.toFixed(4)||'0',site:f.site||'',url:f.url||''})),'hypershield-flows.csv');return;}
+  if(e.ctrlKey&&e.key.toLowerCase()==='e'){e.preventDefault();exportCSV(state.flows.map(f=>({id:f.id,time:new Date(f.ts).toISOString(),src:f.src,dst:f.dst,protocol:f.protocol,port:f.port,bytes:f.bytes,packets:Math.round(f.packets),score:f.score?.toFixed(4)||'0',site:f.site||'',url:f.url||''})),'hypervisor-network-security-flows.csv');return;}
   if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='a'){launchAttack();return;}
 });
 
